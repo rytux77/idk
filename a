@@ -872,9 +872,9 @@ function Library:LoadConfig(Name)
                         Library:ChangeTheme(UpdatedTable)
                     elseif type(Value) == 'table' then
                         local New = Color3.fromRGB(Value[1] * 255, Value[2] * 255, Value[3] * 255)
-                        if ConfigUpdates[Index] then ConfigUpdates[Index]:Set(New) end
+                        if ConfigUpdates[Index] and ConfigUpdates[Index].Set then ConfigUpdates[Index]:Set(New) end
                     else
-                        if ConfigUpdates[Index] then ConfigUpdates[Index]:Set(Value) end
+                        if ConfigUpdates[Index] and ConfigUpdates[Index].Set then ConfigUpdates[Index]:Set(Value) end
                     end
                 end
                 Library:CreateNotification('Config Loaded', 'Successfully loaded your config with the name, \''..Name..'.json'..'\'.', 5)
@@ -1146,7 +1146,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         end
     end)
 
-    -- [MOBILE] On-screen toggle button for touch devices
     if IS_MOBILE then
         local toggleBtn = Utility:Create('TextButton', {
             Name = 'MobileToggle', Parent = CoreGui, Size = UDim2.new(0, 50, 0, 50),
@@ -1920,6 +1919,460 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 end
                 ConfigUpdates[Name] = KeybindFunctions
                 return KeybindFunctions
+            end
+
+            -- [NEW] CreateToggle
+            function Elements:CreateToggle(Name, DefaultValue, ToggleColor, Duration, Callback)
+                local Name = Name or 'Toggle'
+                local DefaultValue = DefaultValue or false
+                local ToggleColor = ToggleColor or Color3.fromRGB(0, 125, 255)
+                local Callback = Callback or function() end
+                local State = DefaultValue
+                local ToggleFunctions = {}
+                local Hovering = false
+
+                Utility:Create('Frame', {
+                    Name = Name..'ToggleHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
+                    Size = UDim2.new(0, 410, 0, 40)
+                }, {
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'ToggleHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'ToggleHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                    Utility:Create('TextLabel', {
+                        Name = Name..'ToggleText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 5), Size = UDim2.new(0, 352, 0, 30), Font = Enum.Font.Gotham,
+                        Text = Name, TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
+                    }, {
+                        Utility:Create('UIPadding', { Name = Name..'ToggleTextPadding', PaddingLeft = UDim.new(0, 7) })
+                    }),
+                    Utility:Create('TextButton', {
+                        Name = Name..'ToggleButton', BackgroundColor3 = Theme.SecondaryElementColor,
+                        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, 400, 0, 20),
+                        Size = UDim2.new(0, 40, 0, 20), Text = '', BorderSizePixel = 0, AutoButtonColor = false
+                    }, {
+                        Utility:Create('UIStroke', { Name = Name..'ToggleStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 10), Name = Name..'ToggleCorner' }),
+                        Utility:Create('Frame', {
+                            Name = Name..'ToggleIndicator', BackgroundColor3 = ToggleColor,
+                            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0),
+                            Size = UDim2.new(0, 16, 0, 16), BorderSizePixel = 0
+                        }, {
+                            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 10), Name = Name..'ToggleIndicatorCorner' })
+                        })
+                    })
+                })
+
+                local ToggleHolder = Section[Name..'ToggleHolder']
+                local ToggleButton = ToggleHolder[Name..'ToggleButton']
+                local ToggleIndicator = ToggleButton[Name..'ToggleIndicator']
+                local ToggleStroke = ToggleButton[Name..'ToggleStroke']
+                local ToggleText = ToggleHolder[Name..'ToggleText']
+
+                UpdateSectionSize()
+                Config[Name] = State
+
+                local function UpdateVisual()
+                    if State then
+                        Utility:Tween(ToggleIndicator, {Position = UDim2.new(1, -18, 0.5, 0)}, Duration or 0.25)
+                        Utility:Tween(ToggleButton, {BackgroundColor3 = ToggleColor}, Duration or 0.25)
+                    else
+                        Utility:Tween(ToggleIndicator, {Position = UDim2.new(0, 2, 0.5, 0)}, Duration or 0.25)
+                        Utility:Tween(ToggleButton, {BackgroundColor3 = Theme.SecondaryElementColor}, Duration or 0.25)
+                    end
+                end
+
+                if State then
+                    ToggleIndicator.Position = UDim2.new(1, -18, 0.5, 0)
+                    ToggleButton.BackgroundColor3 = ToggleColor
+                end
+
+                if not ImprovePerformance then
+                    task.spawn(function()
+                        while task.wait() do
+                            if ChangeTheme then
+                                if not BreakAllLoops then
+                                    if not Hovering then Utility:Tween(ToggleHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
+                                    Utility:Tween(ToggleHolder[Name..'ToggleHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
+                                    Utility:Tween(ToggleText, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                                    Utility:Tween(ToggleText, {TextColor3 = Theme.PrimaryTextColor}, 0.25)
+                                    Utility:Tween(ToggleButton, {BackgroundColor3 = State and ToggleColor or Theme.SecondaryElementColor}, 0.25)
+                                    Utility:Tween(ToggleStroke, {Color = Theme.UIStrokeColor}, 0.25)
+                                else break end
+                            end
+                        end
+                    end)
+                end
+
+                ToggleButton.MouseButton1Down:Connect(function()
+                    State = not State
+                    UpdateVisual()
+                    Config[Name] = State
+                    task.spawn(function() Callback(State) end)
+                end)
+
+                ToggleHolder.MouseEnter:Connect(function()
+                    if not HAS_MOUSE then return end
+                    Hovering = true
+                    Utility:Tween(ToggleHolder, {BackgroundColor3 = Utility:Lighten(Theme.PrimaryElementColor)}, 0.25)
+                end)
+
+                ToggleHolder.MouseLeave:Connect(function()
+                    if not HAS_MOUSE then return end
+                    Utility:Tween(ToggleHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                    Hovering = false
+                end)
+
+                function ToggleFunctions:Set(Value)
+                    State = Value
+                    UpdateVisual()
+                    Config[Name] = State
+                    Callback(State)
+                end
+                ConfigUpdates[Name] = ToggleFunctions
+                return ToggleFunctions
+            end
+
+            -- [NEW] CreateDropdown
+            function Elements:CreateDropdown(Name, Options, DefaultValue, Duration, Callback)
+                local Name = Name or 'Dropdown'
+                local Options = Options or {}
+                local DefaultValue = DefaultValue or (Options[1] or '')
+                local Duration = Duration or 0.25
+                local Callback = Callback or function() end
+                local Selected = DefaultValue
+                local IsOpen = false
+                local DropdownFunctions = {}
+                local Hovering = false
+
+                Utility:Create('Frame', {
+                    Name = Name..'DropdownHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
+                    Size = UDim2.new(0, 410, 0, 40), ClipsDescendants = true
+                }, {
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'DropdownHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'DropdownHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                    Utility:Create('TextLabel', {
+                        Name = Name..'DropdownText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 5), Size = UDim2.new(0, 299, 0, 30), Font = Enum.Font.Gotham,
+                        Text = Name, TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
+                    }, {
+                        Utility:Create('UIPadding', { Name = Name..'DropdownTextPadding', PaddingLeft = UDim.new(0, 7) })
+                    }),
+                    Utility:Create('TextButton', {
+                        Name = Name..'DropdownButton', BackgroundColor3 = Theme.SecondaryElementColor,
+                        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, 400, 0, 20),
+                        Size = UDim2.new(0, 100, 0, 25), Font = Enum.Font.Gotham, Text = Selected,
+                        TextColor3 = Theme.SecondaryTextColor, TextSize = 14, AutoButtonColor = false, TextTruncate = Enum.TextTruncate.AtEnd
+                    }, {
+                        Utility:Create('UIStroke', { Name = Name..'DropdownButtonStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'DropdownButtonCorner' })
+                    }),
+                    Utility:Create('ScrollingFrame', {
+                        Name = Name..'DropdownList', BackgroundColor3 = Theme.PrimaryElementColor,
+                        Position = UDim2.new(0, 0, 0, 40), Size = UDim2.new(0, 410, 0, 0),
+                        BorderSizePixel = 0, CanvasSize = UDim2.new(0, 0, 0, 0), ScrollBarThickness = 3,
+                        ScrollBarImageColor3 = Theme.ScrollBarColor, Visible = false
+                    }, {
+                        Utility:Create('UIListLayout', {
+                            Name = Name..'DropdownListLayout', HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                            SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2)
+                        })
+                    })
+                })
+
+                local DropdownHolder = Section[Name..'DropdownHolder']
+                local DropdownButton = DropdownHolder[Name..'DropdownButton']
+                local DropdownList = DropdownHolder[Name..'DropdownList']
+                local DropdownListLayout = DropdownList[Name..'DropdownListLayout']
+                local DropdownText = DropdownHolder[Name..'DropdownText']
+
+                local function RefreshList()
+                    for _, child in next, DropdownList:GetChildren() do
+                        if child:IsA('TextButton') or child:IsA('Frame') then child:Destroy() end
+                    end
+                    for _, option in next, Options do
+                        local optBtn = Utility:Create('TextButton', {
+                            Name = tostring(option)..'Option', Parent = DropdownList, BackgroundColor3 = Theme.SecondaryElementColor,
+                            Size = UDim2.new(0, 400, 0, 25), Font = Enum.Font.Gotham, Text = tostring(option),
+                            TextColor3 = Theme.SecondaryTextColor, TextSize = 14, AutoButtonColor = false
+                        }, {
+                            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5) }),
+                            Utility:Create('UIStroke', { Color = Theme.UIStrokeColor, Thickness = 1 })
+                        })
+                        optBtn.MouseButton1Down:Connect(function()
+                            Selected = option
+                            DropdownButton.Text = tostring(option)
+                            Config[Name] = Selected
+                            task.spawn(function() Callback(Selected) end)
+                            IsOpen = false
+                            Utility:Tween(DropdownHolder, {Size = UDim2.new(0, 410, 0, 40)}, Duration)
+                            Utility:Tween(DropdownList, {Size = UDim2.new(0, 410, 0, 0)}, Duration)
+                            task.wait(Duration)
+                            if not IsOpen then DropdownList.Visible = false end
+                        end)
+                    end
+                    DropdownList.CanvasSize = UDim2.new(0, 0, 0, DropdownListLayout.AbsoluteContentSize.Y)
+                end
+
+                RefreshList()
+                UpdateSectionSize()
+                Config[Name] = Selected
+
+                DropdownButton.MouseButton1Down:Connect(function()
+                    IsOpen = not IsOpen
+                    if IsOpen then
+                        DropdownList.Visible = true
+                        local listHeight = math.min(DropdownListLayout.AbsoluteContentSize.Y, 150)
+                        Utility:Tween(DropdownHolder, {Size = UDim2.new(0, 410, 0, 40 + listHeight + 5)}, Duration)
+                        Utility:Tween(DropdownList, {Size = UDim2.new(0, 410, 0, listHeight)}, Duration)
+                    else
+                        local listHeight = math.min(DropdownListLayout.AbsoluteContentSize.Y, 150)
+                        Utility:Tween(DropdownHolder, {Size = UDim2.new(0, 410, 0, 40)}, Duration)
+                        Utility:Tween(DropdownList, {Size = UDim2.new(0, 410, 0, 0)}, Duration)
+                        task.wait(Duration)
+                        if not IsOpen then DropdownList.Visible = false end
+                    end
+                    task.wait(Duration)
+                    UpdateSectionSize()
+                end)
+
+                if not ImprovePerformance then
+                    task.spawn(function()
+                        while task.wait() do
+                            if ChangeTheme then
+                                if not BreakAllLoops then
+                                    if not Hovering then Utility:Tween(DropdownHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
+                                    Utility:Tween(DropdownHolder[Name..'DropdownHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
+                                    Utility:Tween(DropdownText, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                                    Utility:Tween(DropdownText, {TextColor3 = Theme.PrimaryTextColor}, 0.25)
+                                    Utility:Tween(DropdownButton, {BackgroundColor3 = Theme.SecondaryElementColor}, 0.25)
+                                    Utility:Tween(DropdownButton, {TextColor3 = Theme.SecondaryTextColor}, 0.25)
+                                    Utility:Tween(DropdownButton[Name..'DropdownButtonStroke'], {Color = Theme.UIStrokeColor}, 0.25)
+                                    Utility:Tween(DropdownList, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                                else break end
+                            end
+                        end
+                    end)
+                end
+
+                DropdownHolder.MouseEnter:Connect(function()
+                    if not HAS_MOUSE then return end
+                    Hovering = true
+                    Utility:Tween(DropdownHolder, {BackgroundColor3 = Utility:Lighten(Theme.PrimaryElementColor)}, 0.25)
+                end)
+
+                DropdownHolder.MouseLeave:Connect(function()
+                    if not HAS_MOUSE then return end
+                    Utility:Tween(DropdownHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                    Hovering = false
+                end)
+
+                function DropdownFunctions:Set(Value)
+                    Selected = Value
+                    DropdownButton.Text = tostring(Value)
+                    Config[Name] = Selected
+                    Callback(Selected)
+                end
+
+                function DropdownFunctions:UpdateDropdown(NewOptions)
+                    Options = NewOptions or {}
+                    RefreshList()
+                    UpdateSectionSize()
+                end
+
+                ConfigUpdates[Name] = DropdownFunctions
+                return DropdownFunctions
+            end
+
+            -- [NEW] CreateColorpicker
+            function Elements:CreateColorpicker(Name, DefaultColor, Duration, Callback, Extra)
+                local Name = Name or 'Colorpicker'
+                local DefaultColor = DefaultColor or Color3.fromRGB(255, 255, 255)
+                local Duration = Duration or 0.25
+                local Callback = Callback or function() end
+                local CurrentColor = DefaultColor
+                local ColorpickerFunctions = {}
+                local Hovering = false
+
+                Utility:Create('Frame', {
+                    Name = Name..'ColorpickerHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
+                    Size = UDim2.new(0, 410, 0, 40)
+                }, {
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'ColorpickerHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'ColorpickerHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                    Utility:Create('TextLabel', {
+                        Name = Name..'ColorpickerText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 5), Size = UDim2.new(0, 299, 0, 30), Font = Enum.Font.Gotham,
+                        Text = Name, TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
+                    }, {
+                        Utility:Create('UIPadding', { Name = Name..'ColorpickerTextPadding', PaddingLeft = UDim.new(0, 7) })
+                    }),
+                    Utility:Create('TextButton', {
+                        Name = Name..'ColorpickerButton', BackgroundColor3 = CurrentColor,
+                        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, 400, 0, 20),
+                        Size = UDim2.new(0, 25, 0, 25), Text = '', BorderSizePixel = 0, AutoButtonColor = false
+                    }, {
+                        Utility:Create('UIStroke', { Name = Name..'ColorpickerStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'ColorpickerCorner' })
+                    })
+                })
+
+                local ColorpickerHolder = Section[Name..'ColorpickerHolder']
+                local ColorpickerButton = ColorpickerHolder[Name..'ColorpickerButton']
+
+                UpdateSectionSize()
+                Config[Name] = {CurrentColor.R * 255, CurrentColor.G * 255, CurrentColor.B * 255}
+
+                -- Simple RGB sliders
+                local R, G, B = math.floor(CurrentColor.R * 255), math.floor(CurrentColor.G * 255), math.floor(CurrentColor.B * 255)
+
+                local function ApplyColor()
+                    CurrentColor = Color3.fromRGB(R, G, B)
+                    ColorpickerButton.BackgroundColor3 = CurrentColor
+                    Config[Name] = {R, G, B}
+                    task.spawn(function() Callback(CurrentColor) end)
+                end
+
+                local function CreateColorSlider(label, value, onChange)
+                    local sliderFrame = Utility:Create('Frame', {
+                        Name = Name..label..'SliderFrame', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
+                        Size = UDim2.new(0, 410, 0, 30), Visible = false
+                    }, {
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5) }),
+                        Utility:Create('UIStroke', { Color = Theme.UIStrokeColor, Thickness = 1 }),
+                        Utility:Create('TextLabel', {
+                            BackgroundTransparency = 1, Position = UDim2.new(0, 7, 0, 0), Size = UDim2.new(0, 50, 0, 30),
+                            Font = Enum.Font.Gotham, Text = label, TextColor3 = Theme.PrimaryTextColor, TextSize = 14,
+                            TextXAlignment = Enum.TextXAlignment.Left
+                        }),
+                        Utility:Create('TextButton', {
+                            BackgroundColor3 = Theme.SecondaryElementColor, Position = UDim2.new(0, 60, 0, 12),
+                            Size = UDim2.new(0, 300, 0, 6), Text = '', BorderSizePixel = 0, AutoButtonColor = false
+                        }, {
+                            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5) }),
+                            Utility:Create('Frame', {
+                                Name = 'Trail', BackgroundColor3 = CurrentColor, Size = UDim2.new(value / 255, 0, 0, 6), BorderSizePixel = 0
+                            }, {
+                                Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5) })
+                            })
+                        })
+                    })
+                    local sliderBtn = sliderFrame:FindFirstChildOfClass('TextButton')
+                    local trail = sliderBtn:FindFirstChild('Trail')
+                    local dragging = false
+                    local function update(inputX)
+                        local rel = math.clamp(inputX - trail.AbsolutePosition.X, 0, 300)
+                        local val = math.floor((rel / 300) * 255)
+                        trail.Size = UDim2.new(rel / 300, 0, 0, 6)
+                        onChange(val)
+                    end
+                    sliderBtn.InputBegan:Connect(function(input)
+                        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                            dragging = true
+                            update(input.Position.X)
+                        end
+                    end)
+                    UserInputService.InputChanged:Connect(function(input)
+                        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+                            update(input.Position.X)
+                        end
+                    end)
+                    UserInputService.InputEnded:Connect(function(input)
+                        if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+                            dragging = false
+                        end
+                    end)
+                    return sliderFrame
+                end
+
+                local rFrame = CreateColorSlider('R', R, function(v) R = v; ApplyColor() end)
+                local gFrame = CreateColorSlider('G', G, function(v) G = v; ApplyColor() end)
+                local bFrame = CreateColorSlider('B', B, function(v) B = v; ApplyColor() end)
+
+                ColorpickerButton.MouseButton1Down:Connect(function()
+                    local visible = not rFrame.Visible
+                    rFrame.Visible = visible
+                    gFrame.Visible = visible
+                    bFrame.Visible = visible
+                    UpdateSectionSize()
+                end)
+
+                if not ImprovePerformance then
+                    task.spawn(function()
+                        while task.wait() do
+                            if ChangeTheme then
+                                if not BreakAllLoops then
+                                    if not Hovering then Utility:Tween(ColorpickerHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
+                                    Utility:Tween(ColorpickerHolder[Name..'ColorpickerHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
+                                    Utility:Tween(ColorpickerHolder[Name..'ColorpickerText'], {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                                    Utility:Tween(ColorpickerHolder[Name..'ColorpickerText'], {TextColor3 = Theme.PrimaryTextColor}, 0.25)
+                                    Utility:Tween(ColorpickerButton[Name..'ColorpickerStroke'], {Color = Theme.UIStrokeColor}, 0.25)
+                                else break end
+                            end
+                        end
+                    end)
+                end
+
+                ColorpickerHolder.MouseEnter:Connect(function()
+                    if not HAS_MOUSE then return end
+                    Hovering = true
+                    Utility:Tween(ColorpickerHolder, {BackgroundColor3 = Utility:Lighten(Theme.PrimaryElementColor)}, 0.25)
+                end)
+
+                ColorpickerHolder.MouseLeave:Connect(function()
+                    if not HAS_MOUSE then return end
+                    Utility:Tween(ColorpickerHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
+                    Hovering = false
+                end)
+
+                function ColorpickerFunctions:Set(Color)
+                    CurrentColor = Color
+                    R, G, B = math.floor(Color.R * 255), math.floor(Color.G * 255), math.floor(Color.B * 255)
+                    ColorpickerButton.BackgroundColor3 = Color
+                    Config[Name] = {R, G, B}
+                    Callback(Color)
+                end
+
+                function ColorpickerFunctions:UpdateColor(Color)
+                    ColorpickerFunctions:Set(Color)
+                end
+
+                ConfigUpdates[Name] = ColorpickerFunctions
+                return ColorpickerFunctions
+            end
+
+            -- [NEW] CreateImage
+            function Elements:CreateImage(Name, ImageId, Size)
+                local Name = Name or 'Image'
+                local ImageId = ImageId or ''
+                local Size = Size or UDim2.new(0, 200, 0, 200)
+                local ImageFunctions = {}
+
+                Utility:Create('Frame', {
+                    Name = Name..'ImageHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
+                    Size = UDim2.new(0, 410, 0, Size.Y.Offset + 10)
+                }, {
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'ImageHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'ImageHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                    Utility:Create('ImageLabel', {
+                        Name = Name..'Image', BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, 0),
+                        AnchorPoint = Vector2.new(0.5, 0.5), Size = Size, Image = ImageId, ScaleType = Enum.ScaleType.Fit
+                    })
+                })
+
+                local ImageHolder = Section[Name..'ImageHolder']
+                local ImageLabel = ImageHolder[Name..'Image']
+
+                UpdateSectionSize()
+
+                function ImageFunctions:UpdateImage(NewImageId, NewSize)
+                    ImageLabel.Image = NewImageId or ImageLabel.Image
+                    if NewSize then
+                        ImageLabel.Size = NewSize
+                        ImageHolder.Size = UDim2.new(0, 410, 0, NewSize.Y.Offset + 10)
+                        UpdateSectionSize()
+                    end
+                end
+
+                return ImageFunctions
             end
 
             return Elements
