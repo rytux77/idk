@@ -11,6 +11,18 @@ local HttpService = game:GetService('HttpService')
 local IS_MOBILE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local HAS_MOUSE = UserInputService.MouseEnabled
 
+-- [FALLBACK] Safe file I/O if executor lacks filesystem functions
+if not writefile then
+    local mem = {}
+    function writefile(p, d) mem[p] = tostring(d) end
+    function readfile(p) return mem[p] or '' end
+    function isfile(p) return mem[p] ~= nil end
+    function isfolder() return true end
+    function makefolder() end
+    function listfiles() return {} end
+    function delfile(p) mem[p] = nil end
+end
+
 -- // Variables
 getgenv().kms = false
 local Ihatethisui = {}
@@ -235,7 +247,6 @@ do
         BreakAllLoops = true
         writefile('fml.txt', 'true')
         for Index, Value in next, Ihatethisui do
-            print(Index, Value)
             Ihatethisui[Index]:Break()
         end
         if CoreGui:FindFirstChild(UIName) ~= nil then
@@ -341,7 +352,6 @@ do
                     Parent = CoreGui
                 })
             else
-                -- [MOBILE] Clamp notification width to viewport
                 local vp = workspace.CurrentCamera.ViewportSize
                 local notifW = math.min(300, vp.X - 20)
 
@@ -464,75 +474,28 @@ do
                 BackgroundTransparency = NotificationTransparency,
                 Size = UDim2.new(0, 0, 0, 0)
             }, {
-                Utility:Create('UICorner', {
-                    Name = Title..'PromptFrameCorner',
-                    CornerRadius = UDim.new(0, 100)
-                }),
-                Utility:Create('UIStroke', {
-                    Name = Title..'PromptFrameStroke',
-                    ApplyStrokeMode = 'Contextual',
-                    Color = Theme.UIStrokeColor,
-                    LineJoinMode = 'Round',
-                    Thickness = 1
-                }),
+                Utility:Create('UICorner', { Name = Title..'PromptFrameCorner', CornerRadius = UDim.new(0, 100) }),
+                Utility:Create('UIStroke', { Name = Title..'PromptFrameStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                 Utility:Create('TextLabel', {
-                    Name = Title..'PromptTitle',
-                    TextTransparency = 1,
-                    BackgroundTransparency = 1,
-                    TextWrapped = true,
-                    AnchorPoint = Vector2.new(0.5, 0),
-                    Position = UDim2.new(0.5, 0, 0, 5),
-                    Size = UDim2.new(0, 0, 0, 20),
-                    Font = Enum.Font.Gotham,
-                    Text = Title,
-                    TextColor3 = Theme.PrimaryTextColor,
-                    TextSize = 20,
-                    ZIndex = 102,
+                    Name = Title..'PromptTitle', TextTransparency = 1, BackgroundTransparency = 1, TextWrapped = true,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.new(0, 0, 0, 20),
+                    Font = Enum.Font.Gotham, Text = Title, TextColor3 = Theme.PrimaryTextColor, TextSize = 20, ZIndex = 102,
                     TextXAlignment = Enum.TextXAlignment.Center
                 }),
                 Utility:Create('TextLabel', {
-                    Name = Title..'PromptText',
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    TextWrapped = true,
-                    AnchorPoint = Vector2.new(0.5, 0),
-                    Position = UDim2.new(0.5, 0, 0, 26),
-                    Size = UDim2.new(0, 280, 0, 77),
-                    Font = Enum.Font.Gotham,
-                    Text = Text,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextSize = 15,
-                    ZIndex = 102,
+                    Name = Title..'PromptText', BackgroundTransparency = 1, TextTransparency = 1, TextWrapped = true,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.new(0, 280, 0, 77),
+                    Font = Enum.Font.Gotham, Text = Text, TextColor3 = Theme.SecondaryTextColor, TextSize = 15, ZIndex = 102,
                     TextXAlignment = Enum.TextXAlignment.Center
                 }),
                 Utility:Create('TextButton', {
-                    Name = Title..'Button',
-                    BackgroundColor3 = Theme.SecondaryElementColor,
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    Text = ButtonText,
-                    Font = Enum.Font.Gotham,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextXAlignment = Enum.TextXAlignment.Center,
-                    Position = UDim2.new(0, 10, 0, 110),
-                    Size = UDim2.new(0, 280, 0, 30),
-                    BorderSizePixel = 0,
-                    TextSize = 15,
-                    ZIndex = 103,
-                    Visible = true,
-                    AutoButtonColor = false
+                    Name = Title..'Button', BackgroundColor3 = Theme.SecondaryElementColor, BackgroundTransparency = 1,
+                    TextTransparency = 1, Text = ButtonText, Font = Enum.Font.Gotham, TextColor3 = Theme.SecondaryTextColor,
+                    TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 10, 0, 110), Size = UDim2.new(0, 280, 0, 30),
+                    BorderSizePixel = 0, TextSize = 15, ZIndex = 103, Visible = true, AutoButtonColor = false
                 }, {
-                    Utility:Create('UIStroke', {
-                        Name = Title..'ButtonStroke',
-                        ApplyStrokeMode = 'Border',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 0
-                    }),
-                    Utility:Create('UICorner', {
-                        Name = Title..'ButtonCorner',
-                        CornerRadius = UDim.new(0, 5)
-                    })
+                    Utility:Create('UIStroke', { Name = Title..'ButtonStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 0 }),
+                    Utility:Create('UICorner', { Name = Title..'ButtonCorner', CornerRadius = UDim.new(0, 5) })
                 })
             })
 
@@ -560,7 +523,6 @@ do
             Utility:Tween(Button, {BackgroundTransparency = 0}, 0.25)
             Utility:Tween(Button, {TextTransparency = 0}, 0.25)
 
-            -- [MOBILE] Hover guard
             Button.MouseEnter:Connect(function()
                 if not HAS_MOUSE then return end
                 Utility:Tween(Button, {TextColor3 = Utility:Lighten(Theme.PrimaryTextColor)}, 0.25)
@@ -603,75 +565,28 @@ do
                 BackgroundTransparency = NotificationTransparency,
                 Size = UDim2.new(0, 0, 0, 0)
             }, {
-                Utility:Create('UICorner', {
-                    Name = Title..'PromptFrameCorner',
-                    CornerRadius = UDim.new(0, 100)
-                }),
-                Utility:Create('UIStroke', {
-                    Name = Title..'PromptFrameStroke',
-                    ApplyStrokeMode = 'Contextual',
-                    Color = Theme.UIStrokeColor,
-                    LineJoinMode = 'Round',
-                    Thickness = 1
-                }),
+                Utility:Create('UICorner', { Name = Title..'PromptFrameCorner', CornerRadius = UDim.new(0, 100) }),
+                Utility:Create('UIStroke', { Name = Title..'PromptFrameStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                 Utility:Create('TextLabel', {
-                    Name = Title..'PromptTitle',
-                    TextTransparency = 1,
-                    BackgroundTransparency = 1,
-                    TextWrapped = true,
-                    AnchorPoint = Vector2.new(0.5, 0),
-                    Position = UDim2.new(0.5, 0, 0, 5),
-                    Size = UDim2.new(0, 0, 0, 20),
-                    Font = Enum.Font.Gotham,
-                    Text = Title,
-                    TextColor3 = Theme.PrimaryTextColor,
-                    TextSize = 20,
-                    ZIndex = 102,
+                    Name = Title..'PromptTitle', TextTransparency = 1, BackgroundTransparency = 1, TextWrapped = true,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.new(0, 0, 0, 20),
+                    Font = Enum.Font.Gotham, Text = Title, TextColor3 = Theme.PrimaryTextColor, TextSize = 20, ZIndex = 102,
                     TextXAlignment = Enum.TextXAlignment.Center
                 }),
                 Utility:Create('TextLabel', {
-                    Name = Title..'PromptText',
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    TextWrapped = true,
-                    AnchorPoint = Vector2.new(0.5, 0),
-                    Position = UDim2.new(0.5, 0, 0, 26),
-                    Size = UDim2.new(0, 280, 0, 77),
-                    Font = Enum.Font.Gotham,
-                    Text = Text,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextSize = 15,
-                    ZIndex = 102,
+                    Name = Title..'PromptText', BackgroundTransparency = 1, TextTransparency = 1, TextWrapped = true,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.new(0, 280, 0, 77),
+                    Font = Enum.Font.Gotham, Text = Text, TextColor3 = Theme.SecondaryTextColor, TextSize = 15, ZIndex = 102,
                     TextXAlignment = Enum.TextXAlignment.Center
                 }),
                 Utility:Create('TextButton', {
-                    Name = Title..'Button',
-                    BackgroundColor3 = Theme.SecondaryElementColor,
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    Text = ButtonText,
-                    Font = Enum.Font.Gotham,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextXAlignment = Enum.TextXAlignment.Center,
-                    Position = UDim2.new(0, 10, 0, 110),
-                    Size = UDim2.new(0, 280, 0, 30),
-                    BorderSizePixel = 0,
-                    TextSize = 15,
-                    ZIndex = 103,
-                    Visible = true,
-                    AutoButtonColor = false
+                    Name = Title..'Button', BackgroundColor3 = Theme.SecondaryElementColor, BackgroundTransparency = 1,
+                    TextTransparency = 1, Text = ButtonText, Font = Enum.Font.Gotham, TextColor3 = Theme.SecondaryTextColor,
+                    TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 10, 0, 110), Size = UDim2.new(0, 280, 0, 30),
+                    BorderSizePixel = 0, TextSize = 15, ZIndex = 103, Visible = true, AutoButtonColor = false
                 }, {
-                    Utility:Create('UIStroke', {
-                        Name = Title..'ButtonStroke',
-                        ApplyStrokeMode = 'Border',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 0
-                    }),
-                    Utility:Create('UICorner', {
-                        Name = Title..'ButtonCorner',
-                        CornerRadius = UDim.new(0, 5)
-                    })
+                    Utility:Create('UIStroke', { Name = Title..'ButtonStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 0 }),
+                    Utility:Create('UICorner', { Name = Title..'ButtonCorner', CornerRadius = UDim.new(0, 5) })
                 })
             })
 
@@ -688,7 +603,6 @@ do
 
             Utility:Tween(PromptHolder, {BackgroundTransparency = 0.1}, 0.25)
             task.wait(0.25)
-            -- [BUGFIX] was NotificationTransparency0 (typo in original)
             Utility:Tween(PromptFrame, {BackgroundTransparency = NotificationTransparency}, 0.25)
             Utility:Tween(PromptFrame, {Size = UDim2.new(0, 300, 0, 150)}, 0.25)
             Utility:Tween(PromptFrameCorner, {CornerRadius = UDim.new(0, 5)}, 0.25)
@@ -745,104 +659,37 @@ do
                 BackgroundTransparency = NotificationTransparency,
                 Size = UDim2.new(0, 0, 0, 0)
             }, {
-                Utility:Create('UICorner', {
-                    Name = Title..'PromptFrameCorner',
-                    CornerRadius = UDim.new(0, 100)
-                }),
-                Utility:Create('UIStroke', {
-                    Name = Title..'PromptFrameStroke',
-                    ApplyStrokeMode = 'Contextual',
-                    Color = Theme.UIStrokeColor,
-                    LineJoinMode = 'Round',
-                    Thickness = 1
-                }),
+                Utility:Create('UICorner', { Name = Title..'PromptFrameCorner', CornerRadius = UDim.new(0, 100) }),
+                Utility:Create('UIStroke', { Name = Title..'PromptFrameStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                 Utility:Create('TextLabel', {
-                    Name = Title..'PromptTitle',
-                    TextTransparency = 1,
-                    BackgroundTransparency = 1,
-                    TextWrapped = true,
-                    AnchorPoint = Vector2.new(0.5, 0),
-                    Position = UDim2.new(0.5, 0, 0, 5),
-                    Size = UDim2.new(0, 0, 0, 20),
-                    Font = Enum.Font.Gotham,
-                    Text = Title,
-                    TextColor3 = Theme.PrimaryTextColor,
-                    TextSize = 20,
-                    ZIndex = 102,
+                    Name = Title..'PromptTitle', TextTransparency = 1, BackgroundTransparency = 1, TextWrapped = true,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.new(0, 0, 0, 20),
+                    Font = Enum.Font.Gotham, Text = Title, TextColor3 = Theme.PrimaryTextColor, TextSize = 20, ZIndex = 102,
                     TextXAlignment = Enum.TextXAlignment.Center
                 }),
                 Utility:Create('TextLabel', {
-                    Name = Title..'PromptText',
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    TextWrapped = true,
-                    AnchorPoint = Vector2.new(0.5, 0),
-                    Position = UDim2.new(0.5, 0, 0, 26),
-                    Size = UDim2.new(0, 280, 0, 77),
-                    Font = Enum.Font.Gotham,
-                    Text = Text,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextSize = 15,
-                    ZIndex = 102,
+                    Name = Title..'PromptText', BackgroundTransparency = 1, TextTransparency = 1, TextWrapped = true,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.new(0, 280, 0, 77),
+                    Font = Enum.Font.Gotham, Text = Text, TextColor3 = Theme.SecondaryTextColor, TextSize = 15, ZIndex = 102,
                     TextXAlignment = Enum.TextXAlignment.Center
                 }),
                 Utility:Create('TextButton', {
-                    Name = Title..'Button1',
-                    BackgroundColor3 = Theme.SecondaryElementColor,
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    Text = Button1Text,
-                    Font = Enum.Font.Gotham,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextXAlignment = Enum.TextXAlignment.Center,
-                    Position = UDim2.new(0, 10, 0, 110),
-                    Size = UDim2.new(0, 135, 0, 30),
-                    BorderSizePixel = 0,
-                    TextSize = 15,
-                    ZIndex = 103,
-                    Visible = true,
-                    AutoButtonColor = false
+                    Name = Title..'Button1', BackgroundColor3 = Theme.SecondaryElementColor, BackgroundTransparency = 1,
+                    TextTransparency = 1, Text = Button1Text, Font = Enum.Font.Gotham, TextColor3 = Theme.SecondaryTextColor,
+                    TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 10, 0, 110), Size = UDim2.new(0, 135, 0, 30),
+                    BorderSizePixel = 0, TextSize = 15, ZIndex = 103, Visible = true, AutoButtonColor = false
                 }, {
-                    Utility:Create('UIStroke', {
-                        Name = Title..'Button1Stroke',
-                        ApplyStrokeMode = 'Border',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 0
-                    }),
-                    Utility:Create('UICorner', {
-                        Name = Title..'Button1Corner',
-                        CornerRadius = UDim.new(0, 5)
-                    })
+                    Utility:Create('UIStroke', { Name = Title..'Button1Stroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 0 }),
+                    Utility:Create('UICorner', { Name = Title..'Button1Corner', CornerRadius = UDim.new(0, 5) })
                 }),
                 Utility:Create('TextButton', {
-                    Name = Title..'Button2',
-                    BackgroundColor3 = Theme.SecondaryElementColor,
-                    BackgroundTransparency = 1,
-                    TextTransparency = 1,
-                    Text = Button2Text,
-                    Font = Enum.Font.Gotham,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextXAlignment = Enum.TextXAlignment.Center,
-                    Position = UDim2.new(0, 155, 0, 110),
-                    Size = UDim2.new(0, 135, 0, 30),
-                    BorderSizePixel = 0,
-                    TextSize = 15,
-                    ZIndex = 103,
-                    Visible = true,
-                    AutoButtonColor = false
+                    Name = Title..'Button2', BackgroundColor3 = Theme.SecondaryElementColor, BackgroundTransparency = 1,
+                    TextTransparency = 1, Text = Button2Text, Font = Enum.Font.Gotham, TextColor3 = Theme.SecondaryTextColor,
+                    TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 155, 0, 110), Size = UDim2.new(0, 135, 0, 30),
+                    BorderSizePixel = 0, TextSize = 15, ZIndex = 103, Visible = true, AutoButtonColor = false
                 }, {
-                    Utility:Create('UIStroke', {
-                        Name = Title..'Button2Stroke',
-                        ApplyStrokeMode = 'Border',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 0
-                    }),
-                    Utility:Create('UICorner', {
-                        Name = Title..'Button2Corner',
-                        CornerRadius = UDim.new(0, 5)
-                    })
+                    Utility:Create('UIStroke', { Name = Title..'Button2Stroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 0 }),
+                    Utility:Create('UICorner', { Name = Title..'Button2Corner', CornerRadius = UDim.new(0, 5) })
                 })
             })
 
@@ -948,7 +795,6 @@ do
             local x = readfile('fml.txt')
             if x == 'true' then
                 for Index, Value in next, Ihatethisui do
-                    print(Index, Value)
                     Ihatethisui[Index]:Break()
                 end
                 writefile('fml.txt', 'false')
@@ -968,13 +814,7 @@ end
 
 function Library:SetTransparency(Transparency, NotificationBool)
     local UI = CoreGui:WaitForChild('Visual UI Library | .gg/puxxCphTnK')
-    local Blacklist = {
-        'UIPadding',
-        'UICorner',
-        'UIStroke',
-        'UIListLayout',
-        'Folder'
-    }
+    local Blacklist = { 'UIPadding', 'UICorner', 'UIStroke', 'UIListLayout', 'Folder' }
 
     for _, Item in next, UI:GetDescendants() do
         if not table.find(Blacklist, Item.ClassName) then
@@ -991,45 +831,24 @@ end
 
 function Library:SaveConfig(Name)
     if Name ~= '' then
-        if isfolder(ConfigF) then
-            if isfile(ConfigF..'/'..Name..'.json') then
-                Library:CreatePrompt('TwoButton', 'Overwrite Config', 'A config already exists with this name, are you sure you want to overwrite it?', {
-                    'Yes',
-                    function()
-                        local Json = HttpService:JSONEncode(Config)
-                        local File = writefile(ConfigF..'/'..Name..'.json', Json)
-                        Library:CreateNotification('Saved Config', 'Successfully saved your config with the name, \''..Name..'.json'..'\'.', 5)
-                    end,
-                    'No',
-                    function()
-                        Library:CreateNotification('Config Not Saved', 'Config was not saved.', 5)
-                    end
-                })
-            else
-                local Json = HttpService:JSONEncode(Config)
-                local File = writefile(ConfigF..'/'..Name..'.json', Json)
-                Library:CreateNotification('Saved Config', 'Successfully saved your config with the name, \''..Name..'.json'..'\'.', 5)
-            end
+        if not isfolder(ConfigF) then makefolder(ConfigF) end
+        if isfile(ConfigF..'/'..Name..'.json') then
+            Library:CreatePrompt('TwoButton', 'Overwrite Config', 'A config already exists with this name, are you sure you want to overwrite it?', {
+                'Yes',
+                function()
+                    local Json = HttpService:JSONEncode(Config)
+                    writefile(ConfigF..'/'..Name..'.json', Json)
+                    Library:CreateNotification('Saved Config', 'Successfully saved your config with the name, \''..Name..'.json'..'\'.', 5)
+                end,
+                'No',
+                function()
+                    Library:CreateNotification('Config Not Saved', 'Config was not saved.', 5)
+                end
+            })
         else
-            makefolder(ConfigF)
-            if isfile(ConfigF..'/'..Name..'.json') then
-                Library:CreatePrompt('TwoButton', 'Overwrite Config', 'A config already exists with this name, are you sure you want to overwrite it?', {
-                    'Yes',
-                    function()
-                        local Json = HttpService:JSONEncode(Config)
-                        local File = writefile(ConfigF..'/'..Name..'.json', Json)
-                        Library:CreateNotification('Saved Config', 'Successfully saved your config with the name, \''..Name..'.json'..'\'.', 5)
-                    end,
-                    'No',
-                    function()
-                        Library:CreateNotification('Config Not Saved', 'Config was not saved.', 5)
-                    end
-                })
-            else
-                local Json = HttpService:JSONEncode(Config)
-                local File = writefile(ConfigF..'/'..Name..'.json', Json)
-                Library:CreateNotification('Saved Config', 'Successfully saved your config with the name, \''..Name..'.json'..'\'.', 5)
-            end
+            local Json = HttpService:JSONEncode(Config)
+            writefile(ConfigF..'/'..Name..'.json', Json)
+            Library:CreateNotification('Saved Config', 'Successfully saved your config with the name, \''..Name..'.json'..'\'.', 5)
         end
     else
         Library:CreateNotification('Config Not Saved', 'Please enter a name for the config.', 5)
@@ -1041,8 +860,8 @@ function Library:LoadConfig(Name)
         Library:CreatePrompt('TwoButton', 'Load Config', 'Are you sure you want to load this config?', {
             'Yes',
             function()
-                local Config = readfile(ConfigF..'/'..Name..'.json')
-                local Table = HttpService:JSONDecode(Config)
+                local ConfigData = readfile(ConfigF..'/'..Name..'.json')
+                local Table = HttpService:JSONDecode(ConfigData)
                 for Index, Value in next, Table do
                     if Index == 'Theme_4z3s4QrUhfqt703FmiAe' then
                         local DecodedTheme = HttpService:JSONDecode(Value)
@@ -1053,9 +872,9 @@ function Library:LoadConfig(Name)
                         Library:ChangeTheme(UpdatedTable)
                     elseif type(Value) == 'table' then
                         local New = Color3.fromRGB(Value[1] * 255, Value[2] * 255, Value[3] * 255)
-                        ConfigUpdates[Index]:Set(New)
+                        if ConfigUpdates[Index] then ConfigUpdates[Index]:Set(New) end
                     else
-                        ConfigUpdates[Index]:Set(Value)
+                        if ConfigUpdates[Index] then ConfigUpdates[Index]:Set(Value) end
                     end
                 end
                 Library:CreateNotification('Config Loaded', 'Successfully loaded your config with the name, \''..Name..'.json'..'\'.', 5)
@@ -1075,8 +894,7 @@ function Library:DeleteConfig(Name)
         Library:CreatePrompt('TwoButton', 'Delete Config', 'Are you sure that you want to delete this config?', {
             'Yes',
             function()
-                local Json = HttpService:JSONEncode(Config)
-                local File = delfile(ConfigF..'/'..Name..'.json')
+                delfile(ConfigF..'/'..Name..'.json')
                 Library:CreateNotification('Deleted Config', 'Successfully deleted config with the name, \''..Name..'.json'..'\'.', 5)
             end,
             'No',
@@ -1088,15 +906,15 @@ function Library:DeleteConfig(Name)
 end
 
 function Library:GetConfigs()
+    local Table = {}
     if isfolder(ConfigF) then
         local Configs = listfiles(ConfigF)
-        local Table = {}
         for Index, Value in next, Configs do
-            local New = Value:gsub(ConfigF..'\\', ''):gsub('.json', '')
+            local New = Value:gsub(ConfigF..'\\', ''):gsub(ConfigF..'/', ''):gsub('.json', '')
             table.insert(Table, tostring(New))
         end
-        return Table
     end
+    return Table
 end
 
 function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePerformance, ConfigFolder, Theme)
@@ -1113,38 +931,25 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         HasCustom = true
     elseif type(Theme) == 'string' then
         Theme = Theme:lower()
-        if Theme == 'default' then
-            Theme = Themes['Default']
-        elseif Theme == 'lighter' then
-            Theme = Themes['Lighter']
-        elseif Theme == 'light' then
-            Theme = Themes['Light']
-        elseif Theme == 'light+' then
-            Theme = Themes['Light+']
-        elseif Theme == 'discord' then
-            Theme = Themes['Discord']
-        elseif Theme == 'red and black' then
-            Theme = Themes['Red And Black']
-        elseif Theme == 'nordic dark' then
-            Theme = Themes['Nordic Dark']
-        elseif Theme == 'nordic light' then
-            Theme = Themes['Nordic Light']
-        elseif Theme == 'purple' then
-            Theme = Themes['Purple']
-        elseif Theme == 'sentinel' then
-            Theme = Themes['Sentinel']
-        elseif Theme == 'synapse x' then
-            Theme = Themes['Synapse X']
-        elseif Theme == 'krnl' then
-            Theme = Themes['Krnl']
-        elseif Theme == 'script-ware' then
-            Theme = Themes['Script-Ware']
-        elseif Theme == 'kiriot' then
-            Theme = Themes['Kiriot']
+        if Theme == 'default' then Theme = Themes['Default']
+        elseif Theme == 'lighter' then Theme = Themes['Lighter']
+        elseif Theme == 'light' then Theme = Themes['Light']
+        elseif Theme == 'light+' then Theme = Themes['Light+']
+        elseif Theme == 'discord' then Theme = Themes['Discord']
+        elseif Theme == 'red and black' then Theme = Themes['Red And Black']
+        elseif Theme == 'nordic dark' then Theme = Themes['Nordic Dark']
+        elseif Theme == 'nordic light' then Theme = Themes['Nordic Light']
+        elseif Theme == 'purple' then Theme = Themes['Purple']
+        elseif Theme == 'sentinel' then Theme = Themes['Sentinel']
+        elseif Theme == 'synapse x' then Theme = Themes['Synapse X']
+        elseif Theme == 'krnl' then Theme = Themes['Krnl']
+        elseif Theme == 'script-ware' then Theme = Themes['Script-Ware']
+        elseif Theme == 'kiriot' then Theme = Themes['Kiriot']
+        else Theme = Themes['Default']
         end
     end
-    local NewTable = {}
 
+    local NewTable = {}
     for Index, Value in next, Theme do
         NewTable[Index] = Utility:SplitColor(Value)
     end
@@ -1153,13 +958,10 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         delfile('VisualUILibraryCurrentTheme.json')
     end
 
-    ConfigF = ConfigFolder
-
+    ConfigF = ConfigFolder or 'VisualUIConfigs'
     writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-
     Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
 
-    -- [MOBILE] Compute initial position from viewport
     local viewport = workspace.CurrentCamera.ViewportSize
     local winW = IS_MOBILE and math.min(viewport.X - 20, 600) or 600
     local winH = IS_MOBILE and math.min(viewport.Y - 40, 375) or 375
@@ -1178,56 +980,29 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
             Position = UDim2.new(0, winX, 0, winY),
             Size = UDim2.new(0, 0, 0, 0)
         }, {
-            Utility:Create('UICorner', {
-                CornerRadius = UDim.new(0, 5),
-                Name = 'MainCorner'
-            }),
+            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'MainCorner' }),
             Utility:Create('TextLabel', {
-                Name = 'IntroText',
-                BackgroundColor3 = Theme.BackgroundColor,
-                BackgroundTransparency = 1,
-                TextTransparency = 1,
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.new(0.5, 0, 0.5, -40),
-                BorderSizePixel = 0,
-                Size = UDim2.new(0, 170, 0, 20),
-                Font = Enum.Font.Gotham,
-                Text = IntroText,
-                TextColor3 = Theme.PrimaryTextColor,
-                TextSize = 18,
-                ZIndex = 2,
-                TextXAlignment = Enum.TextXAlignment.Center
+                Name = 'IntroText', BackgroundColor3 = Theme.BackgroundColor, BackgroundTransparency = 1, TextTransparency = 1,
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -40), BorderSizePixel = 0,
+                Size = UDim2.new(0, 170, 0, 20), Font = Enum.Font.Gotham, Text = IntroText,
+                TextColor3 = Theme.PrimaryTextColor, TextSize = 18, ZIndex = 2, TextXAlignment = Enum.TextXAlignment.Center
             }),
             Utility:Create('ImageLabel', {
-                Name = 'IntroImage',
-                BackgroundColor3 = Theme.PrimaryElementColor,
-                BackgroundTransparency = 1,
-                ImageTransparency = 1,
-                BorderSizePixel = 0,
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.new(0.5, 0, 0.5, 20),
-                ZIndex = 3,
-                Size = UDim2.new(0, 100, 0, 100),
-                Image = IntroIcon,
-                ScaleType = Enum.ScaleType.Fit
+                Name = 'IntroImage', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1, ImageTransparency = 1,
+                BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 20), ZIndex = 3,
+                Size = UDim2.new(0, 100, 0, 100), Image = IntroIcon, ScaleType = Enum.ScaleType.Fit
             })
         }),
     })
 
     local Main = Container.Main
 
-    -- [MOBILE] Add UIScale to fit the 600x375 layout to any screen
-    local mainScale = Utility:Create('UIScale', {
-        Name = 'MainScale',
-        Parent = Main,
-        Scale = 1
-    })
+    local mainScale = Utility:Create('UIScale', { Name = 'MainScale', Parent = Main, Scale = 1 })
     local function updateScale()
         local vp = workspace.CurrentCamera.ViewportSize
         local sx = (vp.X - 20) / 600
         local sy = (vp.Y - 40) / 375
         mainScale.Scale = math.min(sx, sy, 1)
-        -- Keep window centered after resize
         local scaledW = 600 * mainScale.Scale
         local scaledH = 375 * mainScale.Scale
         Main.Position = UDim2.new(0, math.floor((vp.X - scaledW) / 2), 0, math.floor((vp.Y - scaledH) / 2))
@@ -1254,167 +1029,80 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
     Main['IntroImage']:Destroy()
 
     Utility:Create('Frame', {
-        Name = 'PromptHolder',
-        Parent = Main,
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0.5, 0),
-        BorderSizePixel = 0,
-        Size = UDim2.new(0, 600, 0, 375),
-        ZIndex = 100,
-        Visible = true,
-        BackgroundTransparency = 1,
-        BackgroundColor3 = Theme.BackgroundColor
+        Name = 'PromptHolder', Parent = Main, AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0.5, 0, 0.5, 0), BorderSizePixel = 0, Size = UDim2.new(0, 600, 0, 375),
+        ZIndex = 100, Visible = true, BackgroundTransparency = 1, BackgroundColor3 = Theme.BackgroundColor
     }, {
-        Utility:Create('UICorner', {
-            CornerRadius = UDim.new(0, 5),
-            Name = 'PromptHolderCorner'
-        })
+        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'PromptHolderCorner' })
     })
     Utility:Create('Frame', {
-        Name = 'Filler1',
-        Position = UDim2.new(0, 170, 0, 0),
-        Parent = Main,
-        BorderSizePixel = 0,
-        Size = UDim2.new(0, 429, 0, 9),
-        ZIndex = 1,
-        BackgroundColor3 = Theme.BackgroundColor
+        Name = 'Filler1', Position = UDim2.new(0, 170, 0, 0), Parent = Main, BorderSizePixel = 0,
+        Size = UDim2.new(0, 429, 0, 9), ZIndex = 1, BackgroundColor3 = Theme.BackgroundColor
     }, {
-        Utility:Create('UICorner', {
-            CornerRadius = UDim.new(0, 5),
-            Name = 'Filler1Corner'
-        })
+        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'Filler1Corner' })
     })
     Utility:Create('Frame', {
-        Name = 'Filler2',
-        Parent = Main,
-        Position = UDim2.new(0, 170, 0, 364),
-        BorderSizePixel = 0,
-        Size = UDim2.new(0, 429, 0, 11),
-        ZIndex = 1,
-        BackgroundColor3 = Theme.BackgroundColor
+        Name = 'Filler2', Parent = Main, Position = UDim2.new(0, 170, 0, 364), BorderSizePixel = 0,
+        Size = UDim2.new(0, 429, 0, 11), ZIndex = 1, BackgroundColor3 = Theme.BackgroundColor
     }, {
-        Utility:Create('UICorner', {
-            CornerRadius = UDim.new(0, 5),
-            Name = 'Filler2Corner'
-        })
+        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'Filler2Corner' })
     })
     Utility:Create('Frame', {
-        Name = 'Sidebar',
-        BackgroundColor3 = Theme.SidebarColor,
-        Parent = Main,
-        BorderSizePixel = 0,
+        Name = 'Sidebar', BackgroundColor3 = Theme.SidebarColor, Parent = Main, BorderSizePixel = 0,
         Size = UDim2.new(0, 170, 0, 375)
     }, {
-        Utility:Create('UICorner', {
-            CornerRadius = UDim.new(0, 5),
-            Name = 'SidebarCorner'
+        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'SidebarCorner' }),
+        Utility:Create('Frame', {
+            Name = 'NamesBehind', Position = UDim2.new(0, 0, 0, 0), BorderSizePixel = 0,
+            Size = UDim2.new(0, 169, 0, 55), ZIndex = 1, BackgroundColor3 = Theme.SidebarColor
+        }, {
+            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'NamesBehindCorner' })
         }),
         Utility:Create('Frame', {
-            Name = 'NamesBehind',
-            Position = UDim2.new(0, 0, 0, 0),
-            BorderSizePixel = 0,
-            Size = UDim2.new(0, 169, 0, 55),
-            ZIndex = 1,
-            BackgroundColor3 = Theme.SidebarColor
+            Name = 'Filler3', Position = UDim2.new(0, 0, 0, 368), BorderSizePixel = 0,
+            Size = UDim2.new(0, 170, 0, 7), ZIndex = 1, BackgroundColor3 = Theme.SidebarColor
         }, {
-            Utility:Create('UICorner', {
-                CornerRadius = UDim.new(0, 5),
-                Name = 'NamesBehindCorner'
-            })
-        }),
-        Utility:Create('Frame', {
-            Name = 'Filler3',
-            Position = UDim2.new(0, 0, 0, 368),
-            BorderSizePixel = 0,
-            Size = UDim2.new(0, 170, 0, 7),
-            ZIndex = 1,
-            BackgroundColor3 = Theme.SidebarColor
-        }, {
-            Utility:Create('UICorner', {
-                CornerRadius = UDim.new(0, 5),
-                Name = 'Filler3Corner'
-            })
+            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'Filler3Corner' })
         }),
         Utility:Create('TextLabel', {
-            Name = 'HubNameText',
-            BackgroundColor3 = Theme.SidebarColor,
-            BackgroundTransparency = 1,
-            Position = UDim2.new(0, 0, 0, 6),
-            BorderSizePixel = 0,
-            Size = UDim2.new(0, 170, 0, 20),
-            Font = Enum.Font.Gotham,
-            Text = HubName,
-            TextColor3 = Theme.PrimaryTextColor,
-            TextSize = 18,
-            ZIndex = 2,
+            Name = 'HubNameText', BackgroundColor3 = Theme.SidebarColor, BackgroundTransparency = 1,
+            Position = UDim2.new(0, 0, 0, 6), BorderSizePixel = 0, Size = UDim2.new(0, 170, 0, 20),
+            Font = Enum.Font.Gotham, Text = HubName, TextColor3 = Theme.PrimaryTextColor, TextSize = 18, ZIndex = 2,
             TextXAlignment = Enum.TextXAlignment.Left
         }, {
-            Utility:Create('UIPadding', {
-                Name = 'HubNameTextPadding',
-                PaddingLeft = UDim.new(0, 7)
-            })
+            Utility:Create('UIPadding', { Name = 'HubNameTextPadding', PaddingLeft = UDim.new(0, 7) })
         }),
         Utility:Create('TextLabel', {
-            Name = 'GameNameText',
-            BackgroundColor3 = Theme.SidebarColor,
-            BackgroundTransparency = 1,
-            Position = UDim2.new(0, 0, 0, 24),
-            BorderSizePixel = 0,
-            Size = UDim2.new(0, 170, 0, 20),
-            Font = Enum.Font.Gotham,
-            Text = GameName,
-            TextColor3 = Theme.SecondaryTextColor,
-            TextSize = 16,
-            ZIndex = 2,
+            Name = 'GameNameText', BackgroundColor3 = Theme.SidebarColor, BackgroundTransparency = 1,
+            Position = UDim2.new(0, 0, 0, 24), BorderSizePixel = 0, Size = UDim2.new(0, 170, 0, 20),
+            Font = Enum.Font.Gotham, Text = GameName, TextColor3 = Theme.SecondaryTextColor, TextSize = 16, ZIndex = 2,
             TextXAlignment = Enum.TextXAlignment.Left
         }, {
-            Utility:Create('UIPadding', {
-                Name = 'GameNameTextPadding',
-                PaddingLeft = UDim.new(0, 7)
-            })
+            Utility:Create('UIPadding', { Name = 'GameNameTextPadding', PaddingLeft = UDim.new(0, 7) })
         }),
         Utility:Create('Frame', {
-            Name = 'SidebarLine1',
-            BackgroundColor3 = Theme.UIStrokeColor,
-            BorderSizePixel = 0,
-            Position = UDim2.new(0, 170, 0, 0),
-            Size = UDim2.new(0, 1, 0, 375)
+            Name = 'SidebarLine1', BackgroundColor3 = Theme.UIStrokeColor, BorderSizePixel = 0,
+            Position = UDim2.new(0, 170, 0, 0), Size = UDim2.new(0, 1, 0, 375)
         }),
         Utility:Create('Frame', {
-            Name = 'SidebarLine2',
-            BackgroundColor3 = Theme.UIStrokeColor,
-            BorderSizePixel = 0,
-            Position = UDim2.new(0, 0, 0, 48),
-            Size = UDim2.new(0, 170, 0, 1)
+            Name = 'SidebarLine2', BackgroundColor3 = Theme.UIStrokeColor, BorderSizePixel = 0,
+            Position = UDim2.new(0, 0, 0, 48), Size = UDim2.new(0, 170, 0, 1)
         }),
         Utility:Create('ScrollingFrame', {
-            Name = 'TabButtonHolder',
-            Active = true,
-            BackgroundColor3 = Theme.SidebarColor,
-            BorderSizePixel = 0,
-            Position = UDim2.new(0, 0, 0, 55),
-            Size = UDim2.new(0, 170, 0, 313),
-            ScrollBarThickness = 0
+            Name = 'TabButtonHolder', Active = true, BackgroundColor3 = Theme.SidebarColor, BorderSizePixel = 0,
+            Position = UDim2.new(0, 0, 0, 55), Size = UDim2.new(0, 170, 0, 313), ScrollBarThickness = 0
         }, {
             Utility:Create('UIListLayout', {
-                Name = 'TabButtonHolderListLayout',
-                HorizontalAlignment = Enum.HorizontalAlignment.Center,
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Padding = UDim.new(0, 3)
+                Name = 'TabButtonHolderListLayout', HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3)
             })
         })
     })
     Utility:Create('Frame', {
-        Name = 'TabContainer',
-        BackgroundColor3 = Theme.BackgroundColor,
-        Parent = Main,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 171, 0, 9),
-        Size = UDim2.new(0, 429, 0, 355)
+        Name = 'TabContainer', BackgroundColor3 = Theme.BackgroundColor, Parent = Main, BorderSizePixel = 0,
+        Position = UDim2.new(0, 171, 0, 9), Size = UDim2.new(0, 429, 0, 355)
     }, {
-        Utility:Create('Folder', {
-            Name = 'TabsFolder'
-        })
+        Utility:Create('Folder', { Name = 'TabsFolder' })
     })
 
     local HubNameObj = Container.Main.Sidebar.HubNameText
@@ -1431,12 +1119,8 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         local X = 0
         repeat
             NewText = NewText:sub(0, -2)
-            local HubNameTextSize = TextService:GetTextSize(NewText, 18, Enum.Font.Gotham, Vector2.new(410, math.huge))
-            X = HubNameTextSize.X
-        until X < 165
-        for _ = 1, 2 do
-            NewText = NewText:sub(0, -2)
-        end
+            X = TextService:GetTextSize(NewText, 18, Enum.Font.Gotham, Vector2.new(410, math.huge)).X
+        until X < 165 or #NewText <= 3
         HubNameObj.Text = NewText..'...'
     end
 
@@ -1445,25 +1129,19 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         local X = 0
         repeat
             NewText = NewText:sub(0, -2)
-            local GameNameTextSize = TextService:GetTextSize(NewText, 18, Enum.Font.Gotham, Vector2.new(410, math.huge))
-            X = GameNameTextSize.X
-        until X < 175
-        for _ = 1, 2 do
-            NewText = NewText:sub(0, -2)
-        end
+            X = TextService:GetTextSize(NewText, 18, Enum.Font.Gotham, Vector2.new(410, math.huge)).X
+        until X < 175 or #NewText <= 3
         GameNameObj.Text = NewText..'...'
     end
 
     HubNameObj.InputBegan:Connect(function(Input)
-        if Input.UserInputType == Enum.UserInputType.MouseButton1
-            or Input.UserInputType == Enum.UserInputType.Touch then
+        if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
             Library:CreatePrompt('Text', 'Hub Name', HubName, 'Close')
         end
     end)
 
     GameNameObj.InputBegan:Connect(function(Input)
-        if Input.UserInputType == Enum.UserInputType.MouseButton1
-            or Input.UserInputType == Enum.UserInputType.Touch then
+        if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
             Library:CreatePrompt('Text', 'Game Name', GameName, 'Close')
         end
     end)
@@ -1471,20 +1149,13 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
     -- [MOBILE] On-screen toggle button for touch devices
     if IS_MOBILE then
         local toggleBtn = Utility:Create('TextButton', {
-            Name = 'MobileToggle',
-            Parent = CoreGui,
-            Size = UDim2.new(0, 50, 0, 50),
-            Position = UDim2.new(0, 10, 0, 10),
-            BackgroundColor3 = Theme.PrimaryElementColor,
-            Text = 'UI',
-            TextColor3 = Theme.PrimaryTextColor,
-            Font = Enum.Font.GothamBold,
-            TextSize = 16,
-            ZIndex = 200,
-            AutoButtonColor = false
+            Name = 'MobileToggle', Parent = CoreGui, Size = UDim2.new(0, 50, 0, 50),
+            Position = UDim2.new(0, 10, 0, 10), BackgroundColor3 = Theme.PrimaryElementColor,
+            Text = 'UI', TextColor3 = Theme.PrimaryTextColor, Font = Enum.Font.GothamBold,
+            TextSize = 16, ZIndex = 200, AutoButtonColor = false
         }, {
-            Utility:Create('UICorner', {CornerRadius = UDim.new(0, 8)}),
-            Utility:Create('UIStroke', {Color = Theme.UIStrokeColor, Thickness = 1})
+            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 8) }),
+            Utility:Create('UIStroke', { Color = Theme.UIStrokeColor, Thickness = 1 })
         })
         Utility:EnableDragging(toggleBtn)
         toggleBtn.MouseButton1Click:Connect(function()
@@ -1540,146 +1211,23 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
             if type(NewTheme) == 'table' then
                 Theme = NewTheme
                 local NewTable = {}
-                for Index, Value in next, Theme do
-                    NewTable[Index] = Utility:SplitColor(Value)
-                end
+                for Index, Value in next, Theme do NewTable[Index] = Utility:SplitColor(Value) end
                 writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
                 Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
                 ChangeThemeValue()
             elseif type(NewTheme) == 'string' then
-                NewTheme = NewTheme:lower()
-                if NewTheme == 'custom' then
-                    Theme = Themes['Custom']
+                local Key = NewTheme:lower()
+                local Map = {
+                    ['custom'] = 'Custom', ['default'] = 'Default', ['lighter'] = 'Lighter', ['light'] = 'Light',
+                    ['light+'] = 'Light+', ['discord'] = 'Discord', ['red and black'] = 'Red And Black',
+                    ['nordic dark'] = 'Nordic Dark', ['nordic light'] = 'Nordic Light', ['purple'] = 'Purple',
+                    ['sentinel'] = 'Sentinel', ['synapse x'] = 'Synapse X', ['krnl'] = 'Krnl',
+                    ['script-ware'] = 'Script-Ware', ['kiriot'] = 'Kiriot'
+                }
+                if Map[Key] and Themes[Map[Key]] then
+                    Theme = Themes[Map[Key]]
                     local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'default' then
-                    Theme = Themes['Default']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'lighter' then
-                    Theme = Themes['Lighter']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'light' then
-                    Theme = Themes['Light']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'light+' then
-                    Theme = Themes['Light+']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'discord' then
-                    Theme = Themes['Discord']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'red and black' then
-                    Theme = Themes['Red And Black']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'nordic dark' then
-                    Theme = Themes['Nordic Dark']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'nordic light' then
-                    Theme = Themes['Nordic Light']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'purple' then
-                    Theme = Themes['Purple']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'sentinel' then
-                    Theme = Themes['Sentinel']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'synapse x' then
-                    Theme = Themes['Synapse X']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'krnl' then
-                    Theme = Themes['Krnl']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'script-ware' then
-                    Theme = Themes['Script-Ware']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
-                    writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
-                    Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
-                    ChangeThemeValue()
-                elseif NewTheme == 'kiriot' then
-                    Theme = Themes['Kiriot']
-                    local NewTable = {}
-                    for Index, Value in next, Theme do
-                        NewTable[Index] = Utility:SplitColor(Value)
-                    end
+                    for Index, Value in next, Theme do NewTable[Index] = Utility:SplitColor(Value) end
                     writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
                     Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
                     ChangeThemeValue()
@@ -1692,9 +1240,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         if not ImprovePerformance then
             Theme[Index] = Color
             local NewTable = {}
-            for Index, Value in next, Theme do
-                NewTable[Index] = Utility:SplitColor(Value)
-            end
+            for Index, Value in next, Theme do NewTable[Index] = Utility:SplitColor(Value) end
             writefile('VisualUILibraryCurrentTheme.json', HttpService:JSONEncode(NewTable))
             Config['Theme_4z3s4QrUhfqt703FmiAe'] = HttpService:JSONEncode(NewTable)
             ChangeThemeValue()
@@ -1707,9 +1253,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
 
     function Library:GetThemes()
         local Table = {}
-        for Index, Value in next, Themes do
-            table.insert(Table, Index)
-        end
+        for Index, Value in next, Themes do table.insert(Table, Index) end
         return Table
     end
 
@@ -1721,69 +1265,36 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         local RectSize = RectSize or Vector2.new(0, 0)
 
         Utility:Create('ScrollingFrame', {
-            Name = TabName,
-            Parent = Container.Main.TabContainer.TabsFolder,
-            Active = true,
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            BackgroundColor3 = Theme.BackgroundColor,
-            BackgroundTransparency = 1,
-            Size = UDim2.new(0, 428, 0, 365),
-            BorderSizePixel = 0,
-            ScrollBarImageColor3 = Theme.ScrollBarColor,
-            ScrollBarThickness = 3
+            Name = TabName, Parent = Container.Main.TabContainer.TabsFolder, Active = true,
+            AutomaticCanvasSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.BackgroundColor, BackgroundTransparency = 1,
+            Size = UDim2.new(0, 428, 0, 365), BorderSizePixel = 0, ScrollBarImageColor3 = Theme.ScrollBarColor, ScrollBarThickness = 3
         }, {
             Utility:Create('UIListLayout', {
-                Name = TabName..'ListLayout',
-                HorizontalAlignment = Enum.HorizontalAlignment.Center,
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Padding = UDim.new(0, 3)
+                Name = TabName..'ListLayout', HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3)
             })
         })
         Utility:Create('Frame', {
-            Name = TabName..'ButtonFrame',
-            Parent = Container.Main.Sidebar.TabButtonHolder,
-            BackgroundColor3 = Theme.SidebarColor,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
+            Name = TabName..'ButtonFrame', Parent = Container.Main.Sidebar.TabButtonHolder,
+            BackgroundColor3 = Theme.SidebarColor, BackgroundTransparency = 1, BorderSizePixel = 0,
             Size = UDim2.new(0, 170, 0, 30)
         }, {
             Utility:Create('TextButton', {
-                Name = TabName..'Button',
-                BackgroundColor3 = Theme.SidebarColor,
-                BackgroundTransparency = 1,
-                Text = '',
-                Size = UDim2.new(0, 170, 0, 30),
-                BorderSizePixel = 0,
-                ZIndex = 2
+                Name = TabName..'Button', BackgroundColor3 = Theme.SidebarColor, BackgroundTransparency = 1,
+                Text = '', Size = UDim2.new(0, 170, 0, 30), BorderSizePixel = 0, ZIndex = 2
             }),
             Utility:Create('ImageLabel', {
-                Name = TabName..'ButtonImage',
-                BackgroundColor3 = Theme.SidebarColor,
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                Position = UDim2.new(0, 10, 0, 5),
-                Size = UDim2.new(0, 20, 0, 20),
-                Image = Icon,
-                ImageRectOffset = RectOffset,
-                ImageRectSize = RectSize
+                Name = TabName..'ButtonImage', BackgroundColor3 = Theme.SidebarColor, BackgroundTransparency = 1,
+                BorderSizePixel = 0, Position = UDim2.new(0, 10, 0, 5), Size = UDim2.new(0, 20, 0, 20),
+                Image = Icon, ImageRectOffset = RectOffset, ImageRectSize = RectSize
             }),
             Utility:Create('TextLabel', {
-                Name = TabName..'ButtonText',
-                BackgroundColor3 = Theme.SidebarColor,
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                Position = UDim2.new(0, 30, 0, 3),
-                Size = UDim2.new(0, 140, 0, 24),
-                Font = Enum.Font.Gotham,
-                Text = TabName,
-                TextColor3 = Theme.PrimaryTextColor,
-                TextSize = 16,
+                Name = TabName..'ButtonText', BackgroundColor3 = Theme.SidebarColor, BackgroundTransparency = 1,
+                BorderSizePixel = 0, Position = UDim2.new(0, 30, 0, 3), Size = UDim2.new(0, 140, 0, 24),
+                Font = Enum.Font.Gotham, Text = TabName, TextColor3 = Theme.PrimaryTextColor, TextSize = 16,
                 TextXAlignment = Enum.TextXAlignment.Left
             }, {
-                Utility:Create('UIPadding', {
-                    Name = TabName..'ButtonTextPadding',
-                    PaddingLeft = UDim.new(0, 5)
-                })
+                Utility:Create('UIPadding', { Name = TabName..'ButtonTextPadding', PaddingLeft = UDim.new(0, 5) })
             })
         })
 
@@ -1791,7 +1302,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         local Tab = TabFolder[TabName]
         local TabButtonHolder = Container.Main.Sidebar.TabButtonHolder
         local TabButton = TabButtonHolder[TabName..'ButtonFrame'][TabName..'Button']
-        local TabListLayout = Tab[TabName..'ListLayout']
 
         if not ImprovePerformance then
             task.spawn(function()
@@ -1823,11 +1333,8 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
             TabButton.Parent[TabName..'ButtonText'].TextColor3 = Theme.PrimaryTextColor
             TabButton.Parent[TabName..'ButtonImage'].ImageColor3 = Theme.PrimaryTextColor
             Tab.Visible = true
-
             for _, ITab in next, TabFolder:GetChildren() do
-                if ITab:IsA('ScrollingFrame') and ITab ~= Tab then
-                    ITab.Visible = false
-                end
+                if ITab:IsA('ScrollingFrame') and ITab ~= Tab then ITab.Visible = false end
             end
         else
             Tab.Visible = false
@@ -1836,12 +1343,8 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
         end
 
         TabButton.MouseButton1Down:Connect(function()
-            for _, ITab in next, TabFolder:GetChildren() do
-                ITab.Visible = false
-            end
-
+            for _, ITab in next, TabFolder:GetChildren() do ITab.Visible = false end
             Tab.Visible = true
-
             for _, Item in next, TabButtonHolder:GetDescendants() do
                 if Item:IsA('TextLabel') then
                     Utility:Tween(Item, {TextColor3 = Theme.SecondaryTextColor}, 0.25)
@@ -1849,7 +1352,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                     Utility:Tween(Item, {ImageColor3 = Theme.SecondaryTextColor}, 0.25)
                 end
             end
-
             Utility:Tween(TabButton.Parent[TabName..'ButtonText'], {TextColor3 = Theme.PrimaryTextColor}, 0.25)
             Utility:Tween(TabButton.Parent[TabName..'ButtonImage'], {ImageColor3 = Theme.PrimaryTextColor}, 0.25)
         end)
@@ -1860,38 +1362,20 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
             local Name = Name or 'Section'
 
             Utility:Create('Frame', {
-                Name = Name..'Section',
-                Parent = Tab,
-                BackgroundColor3 = Theme.BackgroundColor,
-                BorderSizePixel = 0,
-                Size = UDim2.new(0, 410, 0, 30),
+                Name = Name..'Section', Parent = Tab, BackgroundColor3 = Theme.BackgroundColor,
+                BorderSizePixel = 0, Size = UDim2.new(0, 410, 0, 30)
             }, {
                 Utility:Create('TextLabel', {
-                    Name = Name..'SectionLabel',
-                    BackgroundColor3 = Theme.BackgroundColor,
-                    BackgroundTransparency = 1,
-                    BorderSizePixel = 0,
-                    Size = UDim2.new(0, 410, 0, 30),
-                    Font = Enum.Font.Gotham,
-                    Text = Name,
-                    TextColor3 = Theme.SecondaryTextColor,
-                    TextSize = 14,
-                    TextXAlignment = Enum.TextXAlignment.Left
+                    Name = Name..'SectionLabel', BackgroundColor3 = Theme.BackgroundColor, BackgroundTransparency = 1,
+                    BorderSizePixel = 0, Size = UDim2.new(0, 410, 0, 30), Font = Enum.Font.Gotham, Text = Name,
+                    TextColor3 = Theme.SecondaryTextColor, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left
                 }, {
-                    Utility:Create('UIPadding', {
-                        Name = Name..'SectionLabelPadding',
-                        PaddingLeft = UDim.new(0, 3)
-                    })
+                    Utility:Create('UIPadding', { Name = Name..'SectionLabelPadding', PaddingLeft = UDim.new(0, 3) })
                 }),
-                Utility:Create('UICorner', {
-                    Name = 'SectionCorner',
-                    CornerRadius = UDim.new(0, 5)
-                }),
+                Utility:Create('UICorner', { Name = 'SectionCorner', CornerRadius = UDim.new(0, 5) }),
                 Utility:Create('UIListLayout', {
-                    Name = Name..'ListLayout',
-                    HorizontalAlignment = Enum.HorizontalAlignment.Center,
-                    SortOrder = Enum.SortOrder.LayoutOrder,
-                    Padding = UDim.new(0, 6)
+                    Name = Name..'ListLayout', HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                    SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6)
                 })
             })
 
@@ -1918,18 +1402,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 Utility:Tween(Section, {Size = UDim2.new(0, ContentSize.X, 0, ContentSize.Y)}, 0.25)
             end
 
-            for _, Item in next, Section:GetChildren() do
-                RunService.RenderStepped:Connect(function()
-                    if Item:IsA('Frame') then
-                        Item.Changed:Connect(function(Property)
-                            if Property == 'Size' then
-                                UpdateSectionSize()
-                            end
-                        end)
-                    end
-                end)
-            end
-
             UpdateSectionSize()
             Section.ChildAdded:Connect(UpdateSectionSize)
             Section.ChildRemoved:Connect(UpdateSectionSize)
@@ -1941,41 +1413,18 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local LabelFunctions = {}
 
                 Utility:Create('Frame', {
-                    Name = LabelText..'LabelHolder',
-                    Parent = Section,
-                    BackgroundColor3 = Theme.OtherElementColor,
+                    Name = LabelText..'LabelHolder', Parent = Section, BackgroundColor3 = Theme.OtherElementColor,
                     Size = UDim2.new(0, 410, 0, 30)
                 }, {
-                    Utility:Create('UICorner', {
-                        CornerRadius = UDim.new(0, 5),
-                        Name = LabelText..'LabelHolderCorner'
-                    }),
-                    Utility:Create('UIStroke', {
-                        Name = LabelText..'LabelStroke',
-                        ApplyStrokeMode = 'Contextual',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 1
-                    }),
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = LabelText..'LabelHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = LabelText..'LabelStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                     Utility:Create('TextLabel', {
-                        Name = LabelText..'Label',
-                        BackgroundColor3 = Theme.OtherElementColor,
-                        BackgroundTransparency = 1,
-                        Size = UDim2.new(0, 410, 0, 30),
-                        Font = Enum.Font.Gotham,
-                        TextColor3 = Theme.PrimaryTextColor,
-                        TextSize = 16,
-                        Text = LabelText,
-                        TextXAlignment = Enum.TextXAlignment.Left
+                        Name = LabelText..'Label', BackgroundColor3 = Theme.OtherElementColor, BackgroundTransparency = 1,
+                        Size = UDim2.new(0, 410, 0, 30), Font = Enum.Font.Gotham, TextColor3 = Theme.PrimaryTextColor,
+                        TextSize = 16, Text = LabelText, TextXAlignment = Enum.TextXAlignment.Left
                     }, {
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = LabelText..'LabelCorner'
-                        }),
-                        Utility:Create('UIPadding', {
-                            Name = LabelText..'LabelPadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        })
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = LabelText..'LabelCorner' }),
+                        Utility:Create('UIPadding', { Name = LabelText..'LabelPadding', PaddingLeft = UDim.new(0, 7) })
                     })
                 })
 
@@ -1990,9 +1439,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                                     Utility:Tween(Section[LabelText..'LabelHolder'][LabelText..'LabelStroke'], {Color = Theme.UIStrokeColor}, 0.25)
                                     Utility:Tween(Section[LabelText..'LabelHolder'][LabelText..'Label'], {BackgroundColor3 = Theme.OtherElementColor}, 0.25)
                                     Utility:Tween(Section[LabelText..'LabelHolder'][LabelText..'Label'], {TextColor3 = Theme.PrimaryTextColor}, 0.25)
-                                else
-                                    break
-                                end
+                                else break end
                             end
                         end
                     end)
@@ -2010,64 +1457,27 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local ParagraphFunctions = {}
 
                 Utility:Create('Frame', {
-                    Name = Title..'ParagraphHolder',
-                    Parent = Section,
-                    BackgroundColor3 = Theme.PrimaryElementColor,
+                    Name = Title..'ParagraphHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
                     Size = UDim2.new(0, 410, 0, 37)
                 }, {
-                    Utility:Create('UICorner', {
-                        CornerRadius = UDim.new(0, 5),
-                        Name = Title..'ParagraphHolderCorner'
-                    }),
-                    Utility:Create('UIStroke', {
-                        Name = Title..'ParagraphStroke',
-                        ApplyStrokeMode = 'Contextual',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 1
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Title..'ParagraphHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Title..'ParagraphStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                    Utility:Create('TextLabel', {
+                        Name = Title..'ParagraphTitle', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(0, 410, 0, 20), Font = Enum.Font.Gotham,
+                        Text = Title, TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
+                    }, {
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Title..'ParagraphTitleCorner' }),
+                        Utility:Create('UIPadding', { Name = Title..'ParagraphTitlePadding', PaddingLeft = UDim.new(0, 7) })
                     }),
                     Utility:Create('TextLabel', {
-                        Name = Title..'ParagraphTitle',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Position = UDim2.new(0, 0, 0, 0),
-                        Size = UDim2.new(0, 410, 0, 20),
-                        Font = Enum.Font.Gotham,
-                        Text = Title,
-                        TextColor3 = Theme.PrimaryTextColor,
-                        TextSize = 16,
+                        Name = Title..'ParagraphContent', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 20), Size = UDim2.new(0, 410, 0, 20), Font = Enum.Font.Gotham,
+                        Text = Paragraph, TextColor3 = Theme.SecondaryTextColor, TextWrapped = true, TextSize = 14,
                         TextXAlignment = Enum.TextXAlignment.Left
                     }, {
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Title..'ParagraphTitleCorner'
-                        }),
-                        Utility:Create('UIPadding', {
-                            Name = Title..'ParagraphTitlePadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        })
-                    }),
-                    Utility:Create('TextLabel', {
-                        Name = Title..'ParagraphContent',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Position = UDim2.new(0, 0, 0, 20),
-                        Size = UDim2.new(0, 410, 0, 20),
-                        Font = Enum.Font.Gotham,
-                        Text = Paragraph,
-                        TextColor3 = Theme.SecondaryTextColor,
-                        TextWrapped = true,
-                        TextSize = 14,
-                        TextXAlignment = Enum.TextXAlignment.Left
-                    }, {
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Title..'ParagraphContentCorner'
-                        }),
-                        Utility:Create('UIPadding', {
-                            Name = Title..'ParagraphContentPadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        })
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Title..'ParagraphContentCorner' }),
+                        Utility:Create('UIPadding', { Name = Title..'ParagraphContentPadding', PaddingLeft = UDim.new(0, 7) })
                     })
                 })
                 local Old
@@ -2077,7 +1487,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local ParagraphTitle = Section[Title..'ParagraphHolder'][Title..'ParagraphTitle']
 
                 local TextSizeOld = TextService:GetTextSize(Paragraph, 14, Enum.Font.Gotham, Vector2.new(410, math.huge))
-
                 ParagraphHolder.Size = UDim2.new(0, 410, 0, TextSizeOld.Y + 25)
                 ParagraphContent.Size = UDim2.new(0, 410, 0, TextSizeOld.Y)
 
@@ -2094,9 +1503,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                                     Utility:Tween(ParagraphTitle, {TextColor3 = Theme.PrimaryTextColor}, 0.25)
                                     Utility:Tween(ParagraphContent, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(ParagraphContent, {TextColor3 = Theme.SecondaryTextColor}, 0.25)
-                                else
-                                    break
-                                end
+                                else break end
                             end
                         end
                     end)
@@ -2107,24 +1514,9 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                     ParagraphTitle.Text = NewTitle
                     ParagraphContent.Text = NewParagraph
                     local TextSizeNew = TextService:GetTextSize(ParagraphContent.Text, 14, Enum.Font.Gotham, Vector2.new(410, math.huge))
-                    local TextSizeOld = TextService:GetTextSize(Old, 14, Enum.Font.Gotham, Vector2.new(410, math.huge))
-
-                    if TextSizeNew.Y > 14 and TextSizeNew.Y > TextSizeOld.Y then
-                        Tab.CanvasSize = Tab.CanvasSize - UDim2.new(0, 0, 0, TextSizeOld.Y + 5)
-                        Section.Size = Section.Size - UDim2.new(0, 0, 0, TextSizeOld.Y + 5)
-                        Tab.CanvasSize = Tab.CanvasSize + UDim2.new(0, 0, 0, TextSizeNew.Y + 5)
-                        Section.Size = Section.Size + UDim2.new(0, 0, 0, TextSizeNew.Y + 5)
-                        ParagraphHolder.Size = UDim2.new(0, 410, 0, TextSizeNew.Y + 20)
-                        ParagraphContent.Size = UDim2.new(0, 410, 0, TextSizeNew.Y)
-                    elseif TextSizeNew.Y < TextSizeOld.Y then
-                        Tab.CanvasSize = Tab.CanvasSize - UDim2.new(0, 0, 0, TextSizeOld.Y + 5)
-                        Section.Size = Section.Size - UDim2.new(0, 0, 0, TextSizeOld.Y + 5)
-                        Tab.CanvasSize = Tab.CanvasSize + UDim2.new(0, 0, 0, TextSizeNew.Y + 5)
-                        Section.Size = Section.Size + UDim2.new(0, 0, 0, TextSizeNew.Y + 5)
-                        ParagraphHolder.Size = ParagraphHolder.Size - UDim2.new(0, 0, 0, TextSizeOld.Y)
-                        ParagraphHolder.Size = UDim2.new(0, 410, 0, TextSizeNew.Y + 20)
-                        ParagraphContent.Size = UDim2.new(0, 410, 0, TextSizeNew.Y)
-                    end
+                    ParagraphHolder.Size = UDim2.new(0, 410, 0, TextSizeNew.Y + 25)
+                    ParagraphContent.Size = UDim2.new(0, 410, 0, TextSizeNew.Y)
+                    UpdateSectionSize()
                 end
                 return ParagraphFunctions
             end
@@ -2135,51 +1527,23 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local Hovering = false
 
                 Utility:Create('Frame', {
-                    Name = Name..'ButtonHolder',
-                    Parent = Section,
-                    BackgroundColor3 = Theme.PrimaryElementColor,
+                    Name = Name..'ButtonHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
                     Size = UDim2.new(0, 410, 0, 30)
                 }, {
-                    Utility:Create('UICorner', {
-                        CornerRadius = UDim.new(0, 5),
-                        Name = Name..'ButtonHolderCorner'
-                    }),
-                    Utility:Create('UIStroke', {
-                        Name = Name..'ButtonHolderStroke',
-                        ApplyStrokeMode = 'Contextual',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 1
-                    }),
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'ButtonHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'ButtonHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                     Utility:Create('TextButton', {
-                        Name = Name..'Button',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Size = UDim2.new(0, 410, 0, 30),
-                        Font = Enum.Font.Gotham,
-                        TextColor3 = Theme.PrimaryTextColor,
-                        TextSize = 16,
-                        TextXAlignment = Enum.TextXAlignment.Left,
-                        Text = Name
+                        Name = Name..'Button', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Size = UDim2.new(0, 410, 0, 30), Font = Enum.Font.Gotham, TextColor3 = Theme.PrimaryTextColor,
+                        TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Text = Name
                     }, {
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = 'ButtonCorner'
-                        }),
-                        Utility:Create('UIPadding', {
-                            Name = 'ButtonPadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = 'ButtonCorner' }),
+                        Utility:Create('UIPadding', { Name = 'ButtonPadding', PaddingLeft = UDim.new(0, 7) }),
                         Utility:Create('ImageLabel', {
-                            Name = 'ButtonImage',
-                            BackgroundColor3 = Theme.PrimaryElementColor,
-                            BackgroundTransparency = 1,
-                            Position = UDim2.new(0, 374, 0, 3),
-                            Size = UDim2.new(0, 25, 0, 25),
-                            Image = 'rbxassetid://3926307971',
-                            ImageColor3 = Theme.SecondaryTextColor,
-                            ImageRectOffset = Vector2.new(564, 364),
-                            ImageRectSize = Vector2.new(36, 36)
+                            Name = 'ButtonImage', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                            Position = UDim2.new(0, 374, 0, 3), Size = UDim2.new(0, 25, 0, 25),
+                            Image = 'rbxassetid://3926307971', ImageColor3 = Theme.SecondaryTextColor,
+                            ImageRectOffset = Vector2.new(564, 364), ImageRectSize = Vector2.new(36, 36)
                         })
                     })
                 })
@@ -2194,17 +1558,13 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                         while task.wait() do
                             if ChangeTheme then
                                 if not BreakAllLoops then
-                                    if not Hovering then
-                                        Utility:Tween(ButtonHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
-                                    end
+                                    if not Hovering then Utility:Tween(ButtonHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
                                     Utility:Tween(ButtonHolder[Name..'ButtonHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
                                     Utility:Tween(Button, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(Button, {TextColor3 = Theme.PrimaryTextColor}, 0.25)
                                     Utility:Tween(Button['ButtonImage'], {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(Button['ButtonImage'], {ImageColor3 = Theme.SecondaryTextColor}, 0.25)
-                                else
-                                    break
-                                end
+                                else break end
                             end
                         end
                     end)
@@ -2213,15 +1573,12 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 Button.MouseButton1Down:Connect(function()
                     Hovering = true
                     Utility:Tween(ButtonHolder, {BackgroundColor3 = Utility:Darken(Theme.PrimaryElementColor)}, 0.25)
-                    task.spawn(function()
-                        Callback()
-                    end)
+                    task.spawn(function() Callback() end)
                     task.wait(0.25)
                     Utility:Tween(ButtonHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                     Hovering = false
                 end)
 
-                -- [MOBILE] Hover guard
                 Button.MouseEnter:Connect(function()
                     if not HAS_MOUSE then return end
                     Hovering = true
@@ -2246,94 +1603,40 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local Hovering = false
 
                 Utility:Create('Frame', {
-                    Name = Name..'SliderHolder',
-                    Parent = Section,
-                    BackgroundColor3 = Theme.PrimaryElementColor,
+                    Name = Name..'SliderHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
                     Size = UDim2.new(0, 410, 0, 50)
                 }, {
-                    Utility:Create('UICorner', {
-                        CornerRadius = UDim.new(0, 5),
-                        Name = Name..'SliderHolderCorner'
-                    }),
-                    Utility:Create('UIStroke', {
-                        Name = Name..'SliderHolderStroke',
-                        ApplyStrokeMode = 'Contextual',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 1
-                    }),
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'SliderHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'SliderHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                     Utility:Create('TextLabel', {
-                        Name = 'SliderText',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Size = UDim2.new(0, 300, 0, 30),
-                        Font = Enum.Font.Gotham,
-                        Text = Name,
-                        TextColor3 = Theme.PrimaryTextColor,
-                        TextSize = 16,
-                        TextXAlignment = Enum.TextXAlignment.Left
+                        Name = 'SliderText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Size = UDim2.new(0, 300, 0, 30), Font = Enum.Font.Gotham, Text = Name,
+                        TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
                     }, {
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Name..'SliderTextCorner'
-                        }),
-                        Utility:Create('UIPadding', {
-                            Name = Name..'SliderTextPadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'SliderTextCorner' }),
+                        Utility:Create('UIPadding', { Name = Name..'SliderTextPadding', PaddingLeft = UDim.new(0, 7) })
                     }),
                     Utility:Create('TextButton', {
-                        Name = Name..'SliderButton',
-                        BackgroundColor3 = Theme.SecondaryElementColor,
-                        Position = UDim2.new(0, 7, 0, 29),
-                        Size = UDim2.new(0, 395, 0, 10),
-                        Text = '',
-                        BorderSizePixel = 0,
-                        AutoButtonColor = false
+                        Name = Name..'SliderButton', BackgroundColor3 = Theme.SecondaryElementColor,
+                        Position = UDim2.new(0, 7, 0, 29), Size = UDim2.new(0, 395, 0, 10),
+                        Text = '', BorderSizePixel = 0, AutoButtonColor = false
                     }, {
-                        Utility:Create('UIStroke', {
-                            Name = Name..'SliderButtonStroke',
-                            ApplyStrokeMode = 'Contextual',
-                            Color = Theme.UIStrokeColor,
-                            LineJoinMode = 'Round',
-                            Thickness = 1
-                        }),
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Name..'SliderButtonCorner'
-                        }),
+                        Utility:Create('UIStroke', { Name = Name..'SliderButtonStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'SliderButtonCorner' }),
                         Utility:Create('Frame', {
-                            Name = Name..'SliderTrail',
-                            BackgroundColor3 = SliderColor,
-                            Size = UDim2.new(0, 0, 0, 10),
-                            BorderSizePixel = 0
+                            Name = Name..'SliderTrail', BackgroundColor3 = SliderColor,
+                            Size = UDim2.new(0, 0, 0, 10), BorderSizePixel = 0
                         }, {
-                            Utility:Create('UICorner', {
-                                CornerRadius = UDim.new(0, 5),
-                                Name = Name..'SliderTrailCorner'
-                            })
+                            Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'SliderTrailCorner' })
                         })
                     }),
                     Utility:Create('TextLabel', {
-                        Name = Name..'SliderNumberText',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Position = UDim2.new(0, 299, 0, 0),
-                        Size = UDim2.new(0, 110, 0, 30),
-                        Font = Enum.Font.Gotham,
-                        Text = '0',
-                        TextColor3 = Theme.SecondaryTextColor,
-                        TextSize = 14,
-                        TextXAlignment = Enum.TextXAlignment.Right
+                        Name = Name..'SliderNumberText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 299, 0, 0), Size = UDim2.new(0, 110, 0, 30), Font = Enum.Font.Gotham,
+                        Text = '0', TextColor3 = Theme.SecondaryTextColor, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right
                     }, {
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Name..'SliderNumberTextCorner'
-                        }),
-                        Utility:Create('UIPadding', {
-                            Name = Name..'SliderNumberTextPadding',
-                            PaddingRight = UDim.new(0, 7)
-                        })
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'SliderNumberTextCorner' }),
+                        Utility:Create('UIPadding', { Name = Name..'SliderNumberTextPadding', PaddingRight = UDim.new(0, 7) })
                     })
                 })
 
@@ -2350,9 +1653,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                         while task.wait() do
                             if ChangeTheme then
                                 if not BreakAllLoops then
-                                    if not Hovering then
-                                        Utility:Tween(SliderHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
-                                    end
+                                    if not Hovering then Utility:Tween(SliderHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
                                     Utility:Tween(SliderHolder[Name..'SliderHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
                                     Utility:Tween(SliderHolder['SliderText'], {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(SliderHolder['SliderText'], {TextColor3 = Theme.PrimaryTextColor}, 0.25)
@@ -2360,9 +1661,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                                     Utility:Tween(SliderButton[Name..'SliderButtonStroke'], {Color = Theme.UIStrokeColor}, 0.25)
                                     Utility:Tween(SliderNumber, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(SliderNumber, {TextColor3 = Theme.SecondaryTextColor}, 0.25)
-                                else
-                                    break
-                                end
+                                else break end
                             end
                         end
                     end)
@@ -2371,12 +1670,9 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 if DefaultValue ~= nil then
                     SliderNumber.Text = tostring(DefaultValue and math.floor((DefaultValue / MaximumValue) * (MaximumValue - MinimumValue) + MinimumValue))
                     Utility:Tween(SliderTrail, {Size = UDim2.new((DefaultValue) / MaximumValue, 0, 0, 10)}, 0.25)
-                    task.spawn(function()
-                        Callback(CurrentValue)
-                    end)
+                    task.spawn(function() Callback(CurrentValue) end)
                 end
 
-                -- [MOBILE] Touch + mouse slider drag, no GetMouse()
                 local draggingSlider = false
 
                 local function UpdateSliderFromInput(inputPosX)
@@ -2389,28 +1685,24 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 end
 
                 SliderButton.InputBegan:Connect(function(Input)
-                    if Input.UserInputType == Enum.UserInputType.MouseButton1
-                        or Input.UserInputType == Enum.UserInputType.Touch then
+                    if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
                         draggingSlider = true
                         UpdateSliderFromInput(Input.Position.X)
                     end
                 end)
 
                 UserInputService.InputChanged:Connect(function(Input)
-                    if draggingSlider and (Input.UserInputType == Enum.UserInputType.MouseMovement
-                        or Input.UserInputType == Enum.UserInputType.Touch) then
+                    if draggingSlider and (Input.UserInputType == Enum.UserInputType.MouseMovement or Input.UserInputType == Enum.UserInputType.Touch) then
                         UpdateSliderFromInput(Input.Position.X)
                     end
                 end)
 
                 UserInputService.InputEnded:Connect(function(Input)
-                    if draggingSlider and (Input.UserInputType == Enum.UserInputType.MouseButton1
-                        or Input.UserInputType == Enum.UserInputType.Touch) then
+                    if draggingSlider and (Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch) then
                         draggingSlider = false
                     end
                 end)
 
-                -- [MOBILE] Hover guard
                 SliderHolder.MouseEnter:Connect(function()
                     if not HAS_MOUSE then return end
                     Hovering = true
@@ -2436,68 +1728,29 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local Name = Name or 'Textbox'
                 local Placeholder = Placeholder or 'Input'
                 local Callback = Callback or function() end
-                local Length = nil
                 local Hovering = false
 
                 Utility:Create('Frame', {
-                    Name = Name..'TextboxHolder',
-                    Parent = Section,
-                    BackgroundColor3 = Theme.PrimaryElementColor,
+                    Name = Name..'TextboxHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
                     Size = UDim2.new(0, 410, 0, 40)
                 }, {
-                    Utility:Create('UICorner', {
-                        CornerRadius = UDim.new(0, 5),
-                        Name = Name..'TextboxHolderCorner'
-                    }),
-                    Utility:Create('UIStroke', {
-                        Name = Name..'TextboxHolderStroke',
-                        ApplyStrokeMode = 'Contextual',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 1
-                    }),
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'TextboxHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'TextboxHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                     Utility:Create('TextLabel', {
-                        Name = Name..'TextboxText',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Position = UDim2.new(0, 0, 0, 5),
-                        Size = UDim2.new(0, 299, 0, 30),
-                        Font = Enum.Font.Gotham,
-                        Text = Name,
-                        TextColor3 = Theme.PrimaryTextColor,
-                        TextSize = 16,
-                        TextXAlignment = Enum.TextXAlignment.Left
+                        Name = Name..'TextboxText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 5), Size = UDim2.new(0, 299, 0, 30), Font = Enum.Font.Gotham,
+                        Text = Name, TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
                     }, {
-                        Utility:Create('UIPadding', {
-                            Name = Name..'TextboxTextPadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        })
+                        Utility:Create('UIPadding', { Name = Name..'TextboxTextPadding', PaddingLeft = UDim.new(0, 7) })
                     }),
                     Utility:Create('TextBox', {
-                        Name = Name..'Textbox',
-                        BackgroundColor3 = Theme.SecondaryElementColor,
-                        BorderSizePixel = 0,
-                        AnchorPoint = Vector2.new(1, 0.5),
-                        Position = UDim2.new(0, 400, 0, 20),
-                        Size = UDim2.new(0, 50, 0, 25),
-                        Font = Enum.Font.Gotham,
-                        PlaceholderColor3 = Theme.SecondaryTextColor,
-                        Text = Placeholder,
-                        TextColor3 = Theme.SecondaryTextColor,
-                        TextSize = 14,
-                        ClearTextOnFocus = true
+                        Name = Name..'Textbox', BackgroundColor3 = Theme.SecondaryElementColor, BorderSizePixel = 0,
+                        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, 400, 0, 20), Size = UDim2.new(0, 50, 0, 25),
+                        Font = Enum.Font.Gotham, PlaceholderColor3 = Theme.SecondaryTextColor, Text = Placeholder,
+                        TextColor3 = Theme.SecondaryTextColor, TextSize = 14, ClearTextOnFocus = true
                     }, {
-                        Utility:Create('UIStroke', {
-                            Name = Name..'TextboxStroke',
-                            ApplyStrokeMode = 'Border',
-                            Color = Theme.UIStrokeColor,
-                            LineJoinMode = 'Round',
-                            Thickness = 1
-                        }),
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Name..'TextboxCorner'
-                        })
+                        Utility:Create('UIStroke', { Name = Name..'TextboxStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'TextboxCorner' })
                     })
                 })
 
@@ -2511,9 +1764,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                         while task.wait() do
                             if ChangeTheme then
                                 if not BreakAllLoops then
-                                    if not Hovering then
-                                        Utility:Tween(TextboxHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
-                                    end
+                                    if not Hovering then Utility:Tween(TextboxHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
                                     Utility:Tween(TextboxHolder[Name..'TextboxHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
                                     Utility:Tween(TextboxHolder[Name..'TextboxText'], {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(TextboxHolder[Name..'TextboxText'], {TextColor3 = Theme.PrimaryTextColor}, 0.25)
@@ -2521,16 +1772,13 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                                     Utility:Tween(Textbox, {PlaceholderColor3 = Theme.SecondaryTextColor}, 0.25)
                                     Utility:Tween(Textbox, {TextColor3 = Theme.SecondaryTextColor}, 0.25)
                                     Utility:Tween(Textbox[Name..'TextboxStroke'], {Color = Theme.UIStrokeColor}, 0.25)
-                                else
-                                    break
-                                end
+                                else break end
                             end
                         end
                     end)
                 end
 
                 local TextSize = TextService:GetTextSize(Placeholder, 14, Enum.Font.Gotham, Vector2.new(410, 40))
-
                 if TextSize.X < 50 then
                     Utility:Tween(Textbox, {Size = UDim2.new(0, 50, 0, 25)}, 0.25)
                 else
@@ -2546,16 +1794,12 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 Textbox.FocusLost:Connect(function()
                     Utility:Tween(Textbox, {BackgroundColor3 = Theme.SecondaryElementColor}, 0.25)
                     Utility:Tween(TextboxHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
-                    task.spawn(function()
-                        Callback(Textbox.Text)
-                    end)
+                    task.spawn(function() Callback(Textbox.Text) end)
                     Hovering = false
                 end)
 
-                -- [MOBILE] Touch support for focus capture
                 TextboxHolder.InputBegan:Connect(function(Input)
-                    if Input.UserInputType == Enum.UserInputType.MouseButton1
-                        or Input.UserInputType == Enum.UserInputType.Touch then
+                    if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
                         Textbox:CaptureFocus()
                     end
                 end)
@@ -2563,9 +1807,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 Textbox.Changed:Connect(function(Property)
                     if Property == 'Text' then
                         Utility:Tween(Textbox, {TextColor3 = Theme.PrimaryTextColor}, 0.25)
-
                         local TextSize = TextService:GetTextSize(Textbox.Text, 14, Enum.Font.Gotham, Vector2.new(410, 40))
-
                         if TextSize.X < 50 then
                             Utility:Tween(Textbox, {Size = UDim2.new(0, 50, 0, 25)}, 0.25)
                         else
@@ -2574,7 +1816,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                     end
                 end)
 
-                -- [MOBILE] Hover guard
                 TextboxHolder.MouseEnter:Connect(function()
                     if not HAS_MOUSE then return end
                     Hovering = true
@@ -2597,62 +1838,26 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 local Hovering = false
 
                 Utility:Create('Frame', {
-                    Name = Name..'KeybindHolder',
-                    Parent = Section,
-                    BackgroundColor3 = Theme.PrimaryElementColor,
+                    Name = Name..'KeybindHolder', Parent = Section, BackgroundColor3 = Theme.PrimaryElementColor,
                     Size = UDim2.new(0, 410, 0, 40)
                 }, {
-                    Utility:Create('UICorner', {
-                        CornerRadius = UDim.new(0, 5),
-                        Name = Name..'KeybindHolderCorner'
-                    }),
-                    Utility:Create('UIStroke', {
-                        Name = Name..'KeybindHolderStroke',
-                        ApplyStrokeMode = 'Contextual',
-                        Color = Theme.UIStrokeColor,
-                        LineJoinMode = 'Round',
-                        Thickness = 1
-                    }),
+                    Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'KeybindHolderCorner' }),
+                    Utility:Create('UIStroke', { Name = Name..'KeybindHolderStroke', ApplyStrokeMode = 'Contextual', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
                     Utility:Create('TextLabel', {
-                        Name = Name..'KeybindText',
-                        BackgroundColor3 = Theme.PrimaryElementColor,
-                        BackgroundTransparency = 1,
-                        Position = UDim2.new(0, 0, 0, 5),
-                        Size = UDim2.new(0, 352, 0, 30),
-                        Font = Enum.Font.Gotham,
-                        Text = Name,
-                        TextColor3 = Theme.PrimaryTextColor,
-                        TextSize = 16,
-                        TextXAlignment = Enum.TextXAlignment.Left
+                        Name = Name..'KeybindText', BackgroundColor3 = Theme.PrimaryElementColor, BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 0, 0, 5), Size = UDim2.new(0, 352, 0, 30), Font = Enum.Font.Gotham,
+                        Text = Name, TextColor3 = Theme.PrimaryTextColor, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
                     }, {
-                        Utility:Create('UIPadding', {
-                            Name = Name..'KeybindTextPadding',
-                            PaddingLeft = UDim.new(0, 7)
-                        })
+                        Utility:Create('UIPadding', { Name = Name..'KeybindTextPadding', PaddingLeft = UDim.new(0, 7) })
                     }),
                     Utility:Create('TextButton', {
-                        Name = Name..'Keybind',
-                        BackgroundColor3 = Theme.SecondaryElementColor,
-                        AnchorPoint = Vector2.new(1, 0.5),
-                        Position = UDim2.new(0, 400, 0, 20),
-                        Size = UDim2.new(0, 25, 0, 25),
-                        Font = Enum.Font.Gotham,
-                        Text = Current,
-                        TextColor3 = Theme.SecondaryTextColor,
-                        TextSize = 14,
-                        AutoButtonColor = false
+                        Name = Name..'Keybind', BackgroundColor3 = Theme.SecondaryElementColor,
+                        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, 400, 0, 20),
+                        Size = UDim2.new(0, 25, 0, 25), Font = Enum.Font.Gotham, Text = Current,
+                        TextColor3 = Theme.SecondaryTextColor, TextSize = 14, AutoButtonColor = false
                     }, {
-                        Utility:Create('UIStroke', {
-                            Name = Name..'KeybindStroke',
-                            ApplyStrokeMode = 'Border',
-                            Color = Theme.UIStrokeColor,
-                            LineJoinMode = 'Round',
-                            Thickness = 1
-                        }),
-                        Utility:Create('UICorner', {
-                            CornerRadius = UDim.new(0, 5),
-                            Name = Name..'KeybindCorner'
-                        })
+                        Utility:Create('UIStroke', { Name = Name..'KeybindStroke', ApplyStrokeMode = 'Border', Color = Theme.UIStrokeColor, LineJoinMode = 'Round', Thickness = 1 }),
+                        Utility:Create('UICorner', { CornerRadius = UDim.new(0, 5), Name = Name..'KeybindCorner' })
                     })
                 })
 
@@ -2662,7 +1867,6 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                 UpdateSectionSize()
                 Config[Name] = Current
 
-                -- [MOBILE] Disable keybind on touch-only devices
                 if IS_MOBILE then
                     Keybind.Text = '—'
                     Keybind.Active = false
@@ -2673,18 +1877,14 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
                         while task.wait() do
                             if ChangeTheme then
                                 if not BreakAllLoops then
-                                    if not Hovering then
-                                        Utility:Tween(KeybindHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
-                                    end
+                                    if not Hovering then Utility:Tween(KeybindHolder, {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25) end
                                     Utility:Tween(KeybindHolder[Name..'KeybindHolderStroke'], {Color = Theme.UIStrokeColor}, 0.25)
                                     Utility:Tween(KeybindHolder[Name..'KeybindText'], {BackgroundColor3 = Theme.PrimaryElementColor}, 0.25)
                                     Utility:Tween(KeybindHolder[Name..'KeybindText'], {TextColor3 = Theme.PrimaryTextColor}, 0.25)
                                     Utility:Tween(Keybind, {BackgroundColor3 = Theme.SecondaryElementColor}, 0.25)
                                     Utility:Tween(Keybind, {TextColor3 = Theme.SecondaryTextColor}, 0.25)
                                     Utility:Tween(Keybind[Name..'KeybindStroke'], {Color = Theme.UIStrokeColor}, 0.25)
-                                else
-                                    break
-                                end
+                                else break end
                             end
                         end
                     end)
@@ -2709,7 +1909,7 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
 
                 UserInputService.InputBegan:Connect(function(Input, Processed)
                     if Processed then return end
-                    if Input.KeyCode.Name == Current then
+                    if Input.KeyCode and Input.KeyCode.Name == Current then
                         task.spawn(function() Callback() end)
                     end
                 end)
@@ -2730,4 +1930,5 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
 
     return Tabs
 end
+
 return Library
