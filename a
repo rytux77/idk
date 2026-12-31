@@ -2730,6 +2730,4 @@ function Library:CreateWindow(HubName, GameName, IntroText, IntroIcon, ImprovePe
 
     return Tabs
 end
-end
-
 return Library
